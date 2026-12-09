@@ -68,51 +68,7 @@ def kiem_tra():
 
 
 # ---------- HTML ----------
-def esc(t):
-    return html.escape(t, quote=False)
-
-
-def md(t):
-    """'**đậm**' -> <b>, '`code`' -> chữ đậm màu teal (trong một dòng không đổi được font)."""
-    t = esc(t)
-    t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
-    return re.sub(r"`([^`]+)`", r'<span class="hl">\1</span>', t)
-
-
-def hl(line):
-    out, last = [], 0
-    for m in re.finditer(r'(#.*$)|(f?"[^"]*")|\b(print|input|int|float|str|type)\b|\b(True|False)\b', line):
-        out.append(esc(line[last:m.start()]))
-        cls = "c" if m.group(1) else "s" if m.group(2) else "f" if m.group(3) else "b"
-        out.append(f'<span class="{cls}">{esc(m.group(0))}</span>')
-        last = m.end()
-    out.append(esc(line[last:]))
-    return "".join(out).replace(" ", "&#160;")
-
-
-def code(src, cls=""):
-    lines = "<br>".join(hl(l) for l in src.split("\n"))
-    return (f'<div class="code {cls}"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>'
-            f'<p class="src">{lines}</p></div>')
-
-
-def screen(out, cls="", nhan="MÀN HÌNH"):
-    return f'<div class="screen {cls}"><p class="lbl">{nhan}</p><p class="out">{"<br>".join(esc(l).replace(" ", "&#160;") for l in out.split(chr(10)))}</p></div>'
-
-
-def ic(name, cls=""):
-    return f'<div class="ic {cls}"><x-icon name="{name}"></x-icon></div>'
-
-
-def num(n, cls=""):
-    return f'<div class="num {cls}"><p class="numt">{n}</p></div>'
-
-
-def digits(s, kinds, cls=""):
-    return '<div class="digits">' + "".join(f'<div class="dg {k} {cls}"><p class="dgt">{c}</p></div>' for c, k in zip(s, kinds)) + "</div>"
-
-
-ARROW = '<x-shape kind="arrow-right" class="arr"></x-shape>'
+from slide_kit import ARROW, CSS, WEB_CSS, WEB_JS, code, digits, doc_lap, esc, ghi_muc_luc, hl, ic, md, num, screen  # noqa: E402
 FOOT = '<div class="foot"><p class="ft">Buổi 1 · Làm quen Python</p><div class="pg"></div></div>'
 
 
@@ -127,14 +83,22 @@ def divider(sid, n, title, sub, notes):
 
 S = {}  # id -> html, theo thứ tự trình chiếu
 
+# Slide bìa: ảnh giáo viên (nhúng thẳng vào HTML để file web chạy độc lập) và thông tin liên hệ
+SDT, EMAIL = "0337492722", "cuongvu220603@gmail.com"
+ANH_GV = "data:image/png;base64," + __import__("base64").b64encode((Path(__file__).parent.parent / "2023_07_15_teacher_8539.png").read_bytes()).decode()
+
 S["cover"] = f'''<section id="cover" class="dark cover" data-transition="fade">
 <div class="col cover-text">
 <p class="eyebrow in">PYTHON 10 BUỔI · BUỔI 1 / 10</p>
 <h1 class="in d1">Làm quen Python</h1>
 <p class="cover-sub in d2">Biến, toán tử và tách chữ số</p>
 <p class="cover-meta in d3">120 phút · Học đến đâu, làm bài đến đó</p>
+<div class="contact in d4">
+<div class="crow">{ic("Phone", "s64 yellow")}<p class="ctext">{esc(SDT)}</p></div>
+<div class="crow">{ic("Envelope", "s64 yellow")}<p class="ctext">{esc(EMAIL)}</p></div>
 </div>
-<div class="logo in d2"><x-icon name="Code"></x-icon></div>
+</div>
+<div class="avatar in d2"><img src="{ANH_GV}" alt="Ảnh giáo viên"></div>
 <aside>Chào lớp, giới thiệu khóa học 10 buổi. Hôm nay là buổi làm quen: chạy chương trình đầu tiên, học biến, kiểu dữ liệu, phép toán và kỹ thuật tách chữ số bằng % và //.</aside>
 </section>
 '''
@@ -367,7 +331,125 @@ S["bien"] = content("bien", "Biến là chiếc hộp có tên", f'''<div class=
 <div class="row boxes">{"".join(f'<div class="vbox in d{i + 2}"><p class="vname">{t}</p><div class="vval"><p class="vvalt">{esc(v)}</p></div><p class="pill">{k}</p></div>' for i, (t, v, k) in enumerate(hop))}</div>
 <p class="lead in d4">{md("Mỗi hộp có **tên** (`tuoi`), **giá trị** (`12`) và **kiểu** (`int`).")}</p>
 <p class="lead in d5">{md("Gán lại thì giá trị cũ bị thay: `tuoi = 13`.")}</p>
-</div></div>''', "Vẽ ba chiếc hộp lên bảng. Hỏi: sau lệnh tuoi = 13 thì hộp tuoi chứa gì? Nhấn mạnh tên biến không có dấu, không có dấu cách.")
+</div></div>''', "Vẽ ba chiếc hộp lên bảng. Hỏi: sau lệnh tuoi = 13 thì hộp tuoi chứa gì? Quy tắc đặt tên ở các slide ngay sau câu hỏi kiểm tra.")
+
+# ---------- Đặt tên biến: quy tắc, quy ước, so sánh với ngôn ngữ khác, vì sao ----------
+import keyword  # noqa: E402
+
+
+def ten_hop_le(t):
+    try:
+        compile(f"{t} = 1", "<ten>", "exec")
+        return True
+    except SyntaxError:
+        return False
+
+
+def chay_cpp_src(src):
+    """Biên dịch và chạy một file C++ hoàn chỉnh; trả về (biên dịch được?, màn hình)."""
+    with _tf.TemporaryDirectory() as d:
+        f = Path(d) / "a.cpp"
+        f.write_text(src)
+        r = _sp.run(["g++", "-o", str(Path(d) / "a"), str(f)], capture_output=True, text=True)
+        if r.returncode:
+            return False, r.stderr
+        return True, _sp.run([str(Path(d) / "a")], capture_output=True, text=True).stdout.strip()
+
+
+def chay_js_src(src):
+    r = _sp.run(["node", "-e", src], capture_output=True, text=True)
+    return r.returncode == 0, (r.stdout if r.returncode == 0 else r.stderr).strip()
+
+
+SO_TU_KHOA = len(keyword.kwlist)
+QT_TEN = [("Chỉ gồm chữ cái, chữ số và dấu `_`", ["diem_toan"], ["diem-toan", "diem toan"]),
+          ("Không bắt đầu bằng chữ số", ["bai2"], ["2bai"]),
+          (f"Không trùng **từ khóa** ({SO_TU_KHOA} từ như `if`, `else`, `class`)", ["lop"], ["class", "if"]),
+          ("Phân biệt chữ **hoa** và chữ **thường**", ["diem", "Diem"], [])]
+for _, dung_, sai_ in QT_TEN:
+    assert all(ten_hop_le(t) for t in dung_) and not any(ten_hop_le(t) for t in sai_), (dung_, sai_)
+assert all(keyword.iskeyword(t) for t in ["if", "else", "class"])
+_g = {}
+exec("diem = 7\nDiem = 9", _g)
+assert (_g["diem"], _g["Diem"]) == (7, 9)
+# Hợp lệ nhưng không nên: tên có dấu tiếng Việt, tên trùng hàm có sẵn
+assert ten_hop_le("điểm")
+_g = {}
+exec("print = 5", _g)
+try:
+    exec('print("A")', _g)
+    raise SystemExit("print = 5 phải làm hỏng print")
+except TypeError as _e:
+    LOI_PRINT = f"TypeError: {_e}"
+
+
+def nm(t, ok):
+    return f'<p class="nm {"ok" if ok else "sai"}">{"✓" if ok else "✗"} {esc(t)}</p>'
+
+
+S["ten-bat-buoc"] = content("ten-bat-buoc", "Quy tắc đặt tên biến (bắt buộc)", f'''<div class="row grow">
+<div class="col grow">{"".join(f'<div class="qt in d{i + 1}">{num(i + 1)}<div class="col tight grow"><p class="lead"><b>{md(h)}</b></p><div class="hrow nms">{"".join(nm(t, True) for t in d)}{"".join(nm(t, False) for t in s)}</div></div></div>' for i, (h, d, s) in enumerate(QT_TEN))}</div>
+<div class="col w600">
+<div class="card bad2 in d3"><div class="hrow">{ic("Warning", "s64 coral")}<h3 class="h3s coral-t">Hợp lệ nhưng đừng dùng</h3></div>
+<p class="lead">{md("`điểm = 9`: Python cho phép chữ có dấu, nhưng khó gõ, dễ nhầm. Dùng `diem`.")}</p>
+<p class="lead">{md("`print = 5`: trùng tên hàm có sẵn, từ đó `print(\"A\")` báo lỗi:")}</p><p class="mono-s coral-t"><b>{esc(LOI_PRINT)}</b></p></div>
+<p class="small in d4">{md("Tên sai quy tắc thì Python báo **SyntaxError** ngay, chưa chạy dòng nào.")}</p>
+</div></div>''', f"Mọi tên có dấu ✗ đều đã được Python thử và báo SyntaxError. Python có {SO_TU_KHOA} từ khóa; gõ import keyword; print(keyword.kwlist) để xem hết. "
+    "Hỏi lớp: diem và Diem là một biến hay hai? (hai). Chữ có dấu như điểm chạy được từ Python 3, nhưng cả khóa thống nhất dùng chữ không dấu.", "tight")
+
+XAU = "a = int(input())\nb = int(input())\nc = a * b\nprint(c)"
+TOT = 'gia = int(input("Giá: "))\nso_luong = int(input("Số lượng: "))\nthanh_tien = gia * so_luong\nprint(thanh_tien)'
+_feed = iter(["25", "3", "25", "3"])
+builtins.input = lambda p="": (print(p, end=""), next(_feed))[1]
+_o1, _o2 = io.StringIO(), io.StringIO()
+with contextlib.redirect_stdout(_o1):
+    exec(XAU, {})
+with contextlib.redirect_stdout(_o2):
+    exec(TOT, {})
+assert _o1.getvalue().strip() == "75" and _o2.getvalue().strip().endswith("75")
+UOC = [("snake_case", "chữ thường, nối các từ bằng `_`", "so_luong"), ("Tên có nghĩa", "đọc tên là biết biến chứa gì", "thanh_tien"),
+       ("Hằng số viết hoa", "giá trị không đổi trong chương trình", "MAX_DIEM = 10")]
+S["ten-quy-uoc"] = content("ten-quy-uoc", "Quy ước nên theo: đặt tên cho người đọc", f'''<div class="row grow">
+<div class="col grow in d1"><div class="hrow">{ic("Warning", "s48 coral")}<p class="lead coral-t"><b>Chạy đúng nhưng khó hiểu</b></p></div>{code(XAU)}</div>
+<div class="col grow in d2"><div class="hrow">{ic("Check", "s48 green")}<p class="lead green-t"><b>Đọc là hiểu</b></p></div>{code(TOT)}</div>
+</div>
+<div class="row">{"".join(f'<div class="tile grow in d{i + 3}"><p class="opname">{h}</p><p class="lead">{md(t)}</p><p class="mono-m"><b>{esc(v)}</b></p></div>' for i, (h, t, v) in enumerate(UOC))}</div>''',
+    "Hai chương trình chạy ra cùng kết quả (nhập 25 và 3 đều in 75). Máy không quan tâm tên, người đọc thì có. "
+    "Các quy ước này ghi trong PEP 8, tài liệu hướng dẫn viết code chuẩn của Python. Python không bắt buộc, nhưng gần như mọi thư viện đều theo.", "tight")
+
+# C++ và JavaScript: chạy thật để đối chiếu các ô trong bảng
+_cpp_hoa = chay_cpp_src('#include <iostream>\nint main() { int diem = 1; int Diem = 2; std::cout << diem << " " << Diem; }')
+_cpp_so = chay_cpp_src("int main() { int 2bai = 1; }")
+_js_hoa = chay_js_src("let diem = 1, Diem = 2, $tien = 3; console.log(diem, Diem, $tien)")
+_js_so = chay_js_src("let 2bai = 1")
+assert _cpp_hoa == (True, "1 2") and not _cpp_so[0] and _js_hoa == (True, "1 2 3") and not _js_so[0] and "SyntaxError" in _js_so[1]
+assert not ten_hop_le("$tien")
+NGON_TEN = ["Python", "C / C++", "Java", "JavaScript", "Pascal"]
+BANG_TEN = [("Ký tự dùng được", ["chữ, số, _", "chữ, số, _", "chữ, số, _, $", "chữ, số, _, $", "chữ, số, _"]),
+            ("Phân biệt hoa thường", ["Có", "Có", "Có", "Có", "Không: Diem là diem"]),
+            ("Khai báo biến", ["diem = 5", "int diem = 5;", "int diem = 5;", "let diem = 5;", "var diem: integer;"]),
+            ("Kiểu đặt tên quen dùng", ["so_luong", "so_luong hoặc soLuong", "soLuong", "soLuong", "SoLuong"])]
+S["ten-so-sanh"] = content("ten-so-sanh", "Đặt tên biến trong các ngôn ngữ khác", f'''<div class="tbl t6 in d1">
+<div class="th"></div>{"".join(f'<div class="th {"pyc" if j == 0 else ""}"><p class="tht">{n}</p></div>' for j, n in enumerate(NGON_TEN))}
+{"".join(f'<div class="td lbl-c {"alt" if r % 2 else ""}"><p class="tcell"><b>{h}</b></p></div>' + "".join(f'<div class="td {"alt" if r % 2 else ""} {"pyc" if j == 0 else ""}"><p class="tcell">{esc(v)}</p></div>' for j, v in enumerate(vs)) for r, (h, vs) in enumerate(BANG_TEN))}
+</div>
+<div class="callout in d3">{ic("Equals", "s64 yellow")}<p class="lead light">{md("**Giống nhau ở mọi ngôn ngữ:** không bắt đầu bằng chữ số, không có dấu cách, không trùng từ khóa. Khác nhau ở **ký tự** `$`, chuyện **hoa thường** và cách **khai báo**.")}</p></div>''',
+    "Phần C++ và JavaScript đã chạy thử thật: diem và Diem là hai biến khác nhau (in 1 2); tên 2bai bị báo lỗi ở cả hai; JavaScript cho dùng $tien, Python thì không. "
+    "soLuong là camelCase (chữ hoa ở đầu mỗi từ sau), SoLuong là PascalCase. Pascal không phân biệt hoa thường: diem, Diem, DIEM là một biến.", "tight")
+
+VI_SAO = [("Máy đọc code từ trái sang phải", "Gặp chữ số đầu tiên, máy hiểu đang đọc **một con số**. Nếu tên được bắt đầu bằng số thì `1e5` là tên hay số?",
+           [("1e5", repr(1e5)), ("0x10", repr(0x10))]),
+          ("Dấu - và dấu cách đã có việc khác", "`diem-toan` sẽ bị đọc thành phép trừ `diem - toan`.", [("diem-toan", "5   (diem = 8, toan = 3)")]),
+          ("Từ khóa là từ dành riêng", "Nếu cho đặt `if = 5` thì dòng `if if > 3:` máy không biết đâu là lệnh, đâu là biến.", [("if = 5", "SyntaxError")]),
+          ("Hoa và thường là hai ký tự khác nhau", "Máy lưu mỗi ký tự bằng một con số khác nhau. Pascal chọn bỏ qua hoa thường; C, Java, Python thì phân biệt.",
+           [('ord("d")', repr(ord("d"))), ('ord("D")', repr(ord("D")))])]
+assert eval("1e5") == 100000.0 and eval("0x10") == 16 and eval("diem-toan", {"diem": 8, "toan": 3}) == 5 and not ten_hop_le("if")
+S["ten-vi-sao"] = content("ten-vi-sao", "Vì sao lại có những quy tắc này?", f'''<div class="grid2">{"".join(
+    f'<div class="card cs in d{i + 1}"><h3 class="h3s">{h}</h3><p class="lead">{md(t)}</p><div class="hrow nms">{"".join(f"<p class=\"vd-ts\"><b>{esc(e)}</b> → {esc(v)}</p>" for e, v in vd)}</div></div>'
+    for i, (h, t, vd) in enumerate(VI_SAO))}</div>
+<div class="callout in d5">{ic("Users", "s64 yellow")}<p class="lead light">{md("Quy tắc bắt buộc là để **máy** đọc không nhầm. Quy ước như `snake_case` là để **người** đọc dễ: cả cộng đồng viết giống nhau thì đọc code của nhau nhanh hơn.")}</p></div>''',
+    "Ý chính: trình dịch đọc code thành từng mẩu (số, tên, phép toán, từ khóa). Quy tắc đặt tên giúp mỗi mẩu chỉ có một cách hiểu. "
+    "Các giá trị trên slide là Python tính thật: 1e5 là 100000.0, 0x10 là 16 (số viết theo hệ 16), ord cho mã của ký tự.", "tight")
 
 kieu = [("int", "Số nguyên", "12   -3   0", "Đếm, đánh số, chữ số"), ("float", "Số thực", "8.5   3.14", "Kết quả của phép chia /"),
         ("str", "Chuỗi (văn bản)", '"An"   "5"', "Mọi thứ input() trả về")]
@@ -613,6 +695,11 @@ CCQ = [
      "Một hộp chỉ chứa **một** giá trị. Gán lại thì giá trị cũ bị thay: `tuoi` là `13`.",
      "Hỏi cả lớp, cho giơ tay theo A, B, C rồi mới bấm. Ai chọn C: vẽ lại chiếc hộp, xóa 12, ghi 13.",
      lambda: (lambda g: (exec("tuoi = 12\ntuoi = 13", g), g["tuoi"])[1])({}) == 13),
+    ("ten-vi-sao", "ccq-ten", "Tên biến nào **hợp lệ**?",
+     [("2so", ""), ("so_2", ""), ("so-2", "")], 1,
+     "Tên chỉ gồm chữ, số, `_` và **không bắt đầu bằng số**. `2so` bắt đầu bằng số; `so-2` bị đọc thành phép trừ `so - 2`.",
+     "Cho cả lớp giơ tay theo A, B, C rồi mới bấm.",
+     lambda: [ten_hop_le(t) for t in ["2so", "so_2", "so-2"]] == [False, True, False]),
     ("input", "ccq-2", "Chạy `x = input()` và gõ `12`. Trong hộp `x` là gì?",
      [('"12"', "chuỗi (str)"), ("12", "số nguyên (int)")], 0,
      "`input()` **luôn** trả về chuỗi, kể cả khi gõ chữ số. Muốn có số 12 phải viết `int(input())`.",
@@ -829,256 +916,7 @@ for k, h in S.items():
 assert sum(k.startswith("lg-") for k in _moi) == 17
 S = _moi
 
-CSS = """
-body { font-family: 'Be Vietnam Pro', Arial, sans-serif; color: #3A4C53; }
-section { box-sizing: border-box; padding: 128px 128px 160px; background: #F7F9F8; display: flex; flex-direction: column; gap: 48px; counter-increment: page; }
-section.tight { gap: 36px; }
-section.dark { background: #0B3C49; padding: 128px; }
-h1 { font-size: 120px; font-weight: 800; line-height: 1.05; color: #F7F9F8; margin: 0; }
-h2 { font-size: 64px; font-weight: 700; line-height: 1.1; color: #0B3C49; margin: 0; }
-h3 { font-size: 44px; font-weight: 700; line-height: 1.15; color: #0B3C49; margin: 0; }
-p { margin: 0; }
-.h3s { font-size: 32px; }
-.lead { font-size: 32px; line-height: 1.4; color: #3A4C53; }
-.small { font-size: 24px; line-height: 1.35; color: #5E7075; }
-.light, .lead.light { color: #F7F9F8; }
-.soft { color: #BFD8D5; }
-.light-h { color: #F7F9F8; }
-.hl { color: #1F7A7A; font-weight: 700; }
-.callout .hl, .dcard .hl, .hrow .light .hl { color: #FFC83D; }
-.teal-t { color: #1F7A7A; } .coral-t { color: #C2410C; } .green-t { color: #1E7A46; } .dark-t { color: #0B3C49; } .yellow-t { color: #FFC83D; }
-
-.row { display: flex; flex-direction: row; gap: 40px; }
-.row.center { align-items: center; }
-.col { display: flex; flex-direction: column; gap: 24px; }
-.col.tight { gap: 8px; }
-.grow { flex: 1; }
-.w200 { width: 200px; } .w400 { width: 400px; } .w560 { width: 560px; } .w600 { width: 600px; } .w760 { width: 760px; }
-.center-x { align-items: center; }
-.gap24 { height: 24px; }
-
-.card { box-sizing: border-box; background: #E5F0EE; border-radius: 24px; padding: 36px 40px; display: flex; flex-direction: column; gap: 20px; }
-.card.white { background: #FDFEFD; box-shadow: 0 10px 30px rgba(11, 60, 73, 0.12); }
-.card.bad { background: #FDFEFD; border: 4px solid #C2410C; gap: 12px; padding: 28px 32px; }
-.card.good { background: #E5F0EE; border: 4px solid #1E7A46; gap: 12px; padding: 28px 32px; }
-.callout { background: #0B3C49; border-radius: 24px; padding: 28px 40px; display: flex; flex-direction: row; gap: 32px; align-items: center; }
-.hrow { display: flex; flex-direction: row; gap: 24px; align-items: center; }
-
-.ic { width: 96px; height: 96px; border-radius: 48px; background: #1F7A7A; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.ic x-icon { width: 48px; height: 48px; color: #F7F9F8; }
-.ic.s80 { width: 80px; height: 80px; border-radius: 40px; }
-.ic.s80 x-icon { width: 40px; height: 40px; }
-.ic.s64 { width: 64px; height: 64px; border-radius: 32px; }
-.ic.s64 x-icon { width: 32px; height: 32px; }
-.ic.s48 { width: 48px; height: 48px; border-radius: 24px; }
-.ic.s48 x-icon { width: 26px; height: 26px; }
-.ic.yellow { background: #FFC83D; }
-.ic.yellow x-icon { color: #0B3C49; }
-.ic.coral { background: #C2410C; }
-.ic.green { background: #1E7A46; }
-.num { width: 64px; height: 64px; border-radius: 32px; background: #1F7A7A; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.num.dark { background: #0B3C49; }
-.numt { font-size: 32px; font-weight: 700; color: #F7F9F8; line-height: 1; }
-.pill { font-size: 24px; font-weight: 700; color: #0B3C49; background: #FFC83D; padding: 6px 20px; border-radius: 24px; align-self: center; }
-
-.code { box-sizing: border-box; background: #14242B; border-radius: 24px; padding: 28px 40px 36px; display: flex; flex-direction: column; gap: 20px; box-shadow: 0 12px 32px rgba(11, 60, 73, 0.18); }
-.dots { display: flex; flex-direction: row; gap: 12px; }
-.dot { width: 18px; height: 18px; border-radius: 9px; }
-.dot.r { background: #E4572E; } .dot.y { background: #FFC83D; } .dot.g { background: #2D9A5F; }
-.src { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 32px; line-height: 1.5; color: #E8F1EF; white-space: nowrap; }
-.s { color: #FFC83D; } .f { color: #7FDCD0; } .c { color: #93A7AC; } .b { color: #FF9B7A; }
-.screen { box-sizing: border-box; background: #E5F0EE; border-radius: 24px; padding: 28px 40px 32px; display: flex; flex-direction: column; gap: 10px; }
-.lbl { font-size: 24px; font-weight: 700; color: #1F7A7A; letter-spacing: 3px; }
-.out { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 32px; line-height: 1.5; color: #1C2B31; white-space: nowrap; }
-.mono-m { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 32px; line-height: 1.45; color: #1C2B31; }
-.mono-l { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 32px; line-height: 1.4; color: #1C2B31; }
-.mono-xl { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 44px; font-weight: 700; line-height: 1.3; color: #0B3C49; white-space: nowrap; }
-.mono-xl.light { color: #F7F9F8; }
-.arr { width: 72px; height: 36px; background: #8A9A9F; flex-shrink: 0; align-self: center; }
-
-.cover { flex-direction: row; align-items: center; justify-content: space-between; }
-.cover-text { gap: 32px; width: 1100px; }
-.eyebrow { font-size: 24px; font-weight: 700; letter-spacing: 4px; color: #FFC83D; }
-.cover-sub { font-size: 44px; color: #FFC83D; }
-.cover-meta { font-size: 32px; color: #BFD8D5; }
-.logo { width: 440px; height: 440px; border-radius: 220px; background: #FFC83D; display: flex; align-items: center; justify-content: center; }
-.logo x-icon { width: 220px; height: 220px; color: #0B3C49; }
-.divider { flex-direction: row; align-items: center; gap: 72px; }
-.bignum { width: 280px; height: 280px; border-radius: 140px; background: #FFC83D; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.bignumt { font-size: 120px; font-weight: 800; color: #0B3C49; line-height: 1; }
-.dsub { font-size: 44px; color: #FFC83D; }
-
-.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; flex-direction: row; justify-content: space-between; }
-.ft { font-size: 24px; color: #5E7075; }
-.pg { font-size: 24px; color: #5E7075; }
-.pg::after { content: counter(page); }
-
-.goals { gap: 56px; width: 860px; }
-.goal { display: flex; flex-direction: row; gap: 32px; align-items: center; }
-.sched { width: 740px; gap: 36px; }
-.sline { display: flex; flex-direction: row; gap: 20px; align-items: center; }
-.sdot { width: 24px; height: 24px; border-radius: 12px; flex-shrink: 0; }
-.sdot.teal { background: #1F7A7A; } .sdot.dark { background: #0B3C49; } .sdot.grey { background: #8A9A9F; } .sdot.yellow { background: #FFC83D; } .sdot.coral { background: #E4572E; }
-.stime { font-size: 32px; font-weight: 700; color: #0B3C49; width: 130px; }
-.sact { font-size: 32px; color: #3A4C53; }
-
-.digits { display: flex; flex-direction: row; gap: 16px; }
-.dg { box-sizing: border-box; width: 112px; height: 112px; border-radius: 16px; background: #E5F0EE; border: 3px solid #E5F0EE; display: flex; align-items: center; justify-content: center; }
-.dgt { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 64px; font-weight: 700; color: #0B3C49; line-height: 1; }
-.dg.big { width: 140px; height: 140px; }
-.dg.mini { width: 80px; height: 80px; border-radius: 12px; }
-.dg.mini .dgt { font-size: 44px; }
-.dg.pick { background: #FFC83D; border-color: #FFC83D; }
-.dg.off { background: #F7F9F8; border-color: #B8C7CB; }
-.dg.off .dgt { color: #7A8A8F; }
-.dg.keep { background: #1F7A7A; border-color: #1F7A7A; }
-.dg.keep .dgt { color: #F7F9F8; }
-.dg.drop { background: #FDFEFD; border: 3px dashed #C2410C; }
-.dg.drop .dgt { color: #C2410C; }
-
-.steps { align-items: center; gap: 32px; }
-.step { display: flex; flex-direction: row; gap: 24px; align-items: center; flex: 1; }
-.boxes { gap: 32px; }
-.vbox { display: flex; flex-direction: column; gap: 16px; align-items: center; width: 240px; }
-.vname { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 32px; font-weight: 700; color: #0B3C49; }
-.vval { box-sizing: border-box; width: 240px; height: 180px; border-radius: 24px; background: #E5F0EE; border: 5px solid #1F7A7A; display: flex; align-items: center; justify-content: center; }
-.vvalt { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 44px; font-weight: 700; color: #1C2B31; }
-.tname { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 120px; font-weight: 700; color: #1F7A7A; line-height: 1.1; }
-.ans { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 120px; font-weight: 700; color: #C2410C; line-height: 1.1; }
-.green-t.h3, h3.green-t { color: #1E7A46; } h3.coral-t { color: #C2410C; }
-
-.grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 32px; }
-.tile { box-sizing: border-box; background: #E5F0EE; border-radius: 24px; padding: 28px 32px 32px; display: flex; flex-direction: column; gap: 12px; }
-.tile.hot { background: #FFC83D; }
-.tile.focus { background: #0B3C49; justify-content: center; }
-.op { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 64px; font-weight: 700; color: #1F7A7A; line-height: 1.1; }
-.tile.hot .op { color: #0B3C49; }
-.tile.focus .op { color: #FFC83D; }
-.opname { font-size: 32px; font-weight: 700; color: #0B3C49; }
-
-.kids { gap: 40px; align-items: flex-start; }
-.kid { display: flex; flex-direction: column; gap: 20px; align-items: center; }
-.candy { width: 80px; height: 80px; border-radius: 40px; background: #FFC83D; }
-.candy.coral { background: #E4572E; }
-.du { font-size: 32px; font-weight: 700; color: #C2410C; height: 96px; }
-.dubox { box-sizing: border-box; border: 4px dashed #C2410C; border-radius: 20px; padding: 16px 24px; display: flex; flex-direction: column; gap: 20px; }
-.eq { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 64px; font-weight: 700; color: #0B3C49; }
-
-.trow { display: flex; flex-direction: row; gap: 48px; align-items: flex-start; }
-.res { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 120px; font-weight: 800; line-height: 1.15; }
-.rows { gap: 8px; }
-.hrow2 { display: flex; flex-direction: row; gap: 40px; align-items: center; padding: 12px 32px; border-radius: 20px; }
-.hrow2.band { background: #E5F0EE; }
-.res-m { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 64px; font-weight: 700; color: #C2410C; width: 80px; line-height: 1.1; }
-
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-.card.ex { gap: 14px; padding: 28px 36px 32px; }
-.meta { display: flex; flex-direction: row; gap: 12px; align-items: center; }
-.ex-eb { color: #A86A00; }
-.flow { gap: 16px; padding: 32px 36px; }
-.fact { box-sizing: border-box; background: #0B3C49; border-radius: 24px; padding: 32px 40px; display: flex; flex-direction: column; gap: 12px; justify-content: center; }
-.factv { font-size: 44px; font-weight: 800; color: #FFC83D; line-height: 1.1; }
-.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 32px; }
-.card.use { justify-content: center; gap: 20px; }
-.chip { font-size: 24px; font-weight: 700; color: #0B3C49; background: #FDFEFD; border: 3px solid #B8C7CB; padding: 10px 18px; border-radius: 16px; }
-.chip.dark { background: #0B3C49; color: #F7F9F8; border-color: #0B3C49; }
-.chip.hot { background: #FFC83D; border-color: #FFC83D; }
-.pipe { display: flex; flex-direction: row; align-items: center; gap: 14px; }
-.arr.s { width: 40px; height: 24px; }
-.pstep { box-sizing: border-box; background: #E5F0EE; border-radius: 20px; padding: 24px 28px; display: flex; flex-direction: column; gap: 6px; }
-.pstep.dark { background: #0B3C49; } .pstep.dark .lead { color: #F7F9F8; } .pstep.dark .small { color: #BFD8D5; }
-.pstep.hot { background: #FFC83D; } .pstep.hot .small { color: #3A4C53; }
-.bcrow { display: flex; flex-direction: row; align-items: center; gap: 28px; background: #E5F0EE; border-radius: 20px; padding: 16px 28px; }
-.bcsrc { width: 380px; flex-shrink: 0; font-weight: 700; }
-.bcsrc .s { color: #A86A00; } .bcsrc .f { color: #1F7A7A; }
-.ops { display: flex; flex-direction: row; flex-wrap: wrap; gap: 10px; flex: 1; }
-.opc { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 24px; color: #7FDCD0; background: #14242B; padding: 6px 14px; border-radius: 10px; }
-.err { color: #C2410C; font-weight: 700; }
-.bars { gap: 28px; }
-.bar-row { display: flex; flex-direction: row; align-items: center; gap: 24px; }
-.bar-lbl { width: 270px; flex-shrink: 0; }
-.bar-track { flex: 1; display: flex; flex-direction: row; align-items: center; gap: 16px; }
-.bar { height: 60px; border-radius: 12px; background: #1F7A7A; flex-shrink: 0; }
-.bar.np { background: #FFC83D; } .bar.py { background: #C2410C; }
-.bar-val { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 32px; font-weight: 700; color: #0B3C49; white-space: nowrap; }
-.bar-x { width: 220px; flex-shrink: 0; text-align: right; }
-.tbl { display: grid; grid-template-columns: 250px 1fr 1fr 1fr 1fr; border-radius: 24px; overflow: hidden; }
-.th { background: #0B3C49; padding: 20px 24px; } .th.pyc { background: #1F7A7A; }
-.tht { font-size: 32px; font-weight: 800; color: #F7F9F8; }
-.td { background: #FDFEFD; padding: 16px 24px; display: flex; align-items: center; }
-.td.alt { background: #EEF5F3; } .td.pyc { background: #FFF3CF; } .td.alt.pyc { background: #FDEBB5; }
-.tcell { font-size: 26px; line-height: 1.3; color: #1C2B31; }
-.lv { display: flex; flex-direction: row; gap: 8px; }
-.lvd { width: 24px; height: 24px; border-radius: 12px; background: #D5E3E0; }
-.lvd.on { background: #1F7A7A; }
-.card.good2 { background: #E3F2E9; } .card.bad2 { background: #FBEDE5; }
-.my { gap: 2px; }
-.stack { gap: 0; }
-.layer { box-sizing: border-box; border-radius: 20px; padding: 20px 32px; display: flex; flex-direction: column; gap: 4px; }
-.layer.top { background: #FFC83D; } .layer.mid { background: #1F7A7A; } .layer.bot { background: #0B3C49; }
-.layer.mid .lead, .layer.bot .lead { color: #F7F9F8; }
-.down { font-size: 24px; font-weight: 700; color: #5E7075; text-align: center; padding: 6px 0; }
-.why { gap: 28px; justify-content: center; }
-.tile.bt { gap: 8px; justify-content: center; }
-.res-b { color: #C2410C; font-weight: 700; }
-
-.luyen .card.ex { gap: 14px; padding: 28px 36px 32px; }
-.hrow .meta { margin-left: auto; flex-shrink: 0; }
-.meta .pill { white-space: nowrap; }
-.luyen .screen { padding: 18px 32px 22px; gap: 6px; }
-.luyen .out { line-height: 1.35; }
-.calc { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 40px; background: #FDFEFD; border-radius: 20px; padding: 28px 36px; }
-.star { width: 32px; height: 32px; color: #C98A00; }
-.dcard { box-sizing: border-box; background: #12323C; border-radius: 24px; padding: 40px; display: flex; flex-direction: column; gap: 24px; }
-.dnum { font-size: 64px; font-weight: 800; color: #FFC83D; line-height: 1; }
-
-.code.xl .src, .screen.xl .out { font-size: 44px; }
-.screen.white { background: #FDFEFD; }
-.row.top { align-items: flex-start; }
-.grid4.grow { grid-template-rows: 1fr 1fr; }
-.grid4.grow .tile { justify-content: space-between; }
-.card.bad, .card.good { flex: 1; justify-content: center; }
-
-@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0px); } }
-.in { animation: rise 500ms ease-out both; }
-.d1 { animation-delay: 100ms; } .d2 { animation-delay: 200ms; } .d3 { animation-delay: 300ms; } .d4 { animation-delay: 400ms; } .d5 { animation-delay: 500ms; }
-.fragment { opacity: 0; transition: opacity 300ms ease-out; }
-.fragment.visible { opacity: 1; }
-
-.ccq { gap: 40px; }
-.ccq-eb { color: #1F7A7A; }
-.ccq.show .ccq-eb { color: #1E7A46; }
-.ccq h2 { font-size: 64px; }
-.opts { gap: 40px; align-items: stretch; }
-.opt { box-sizing: border-box; flex: 1; background: #FDFEFD; border: 4px solid #D5E3E0; border-radius: 24px; padding: 40px; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; justify-content: center; position: relative; transition: opacity 300ms, border-color 300ms, background 300ms; box-shadow: 0 10px 30px rgba(11, 60, 73, 0.10); }
-.optl { width: 72px; height: 72px; border-radius: 36px; background: #0B3C49; color: #F7F9F8; font-size: 36px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
-.optv { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 88px; font-weight: 700; color: #0B3C49; line-height: 1.1; white-space: nowrap; }
-.okb { position: absolute; top: 36px; right: 36px; font-size: 28px; font-weight: 800; color: #F7F9F8; background: #1E7A46; padding: 8px 24px; border-radius: 24px; opacity: 0; transition: opacity 300ms; }
-.ccq.show .opt:not(.right) { opacity: 0.35; }
-.ccq.show .opt.right { border-color: #1E7A46; background: #E3F2E9; }
-.ccq.show .opt.right .okb { opacity: 1; }
-.ccq.show .opt.right .optl { background: #1E7A46; }
-
-.lg-eb { color: #1E7A46; }
-.loigiai .row.grow { gap: 48px; align-items: stretch; }
-.lgl { width: 900px; flex-shrink: 0; gap: 24px; }
-.code.lg { padding: 24px 36px 28px; gap: 16px; }
-.code.lg .src { font-size: 27px; line-height: 1.5; }
-.lgnote { background: #0B3C49; border-radius: 24px; padding: 22px 32px; display: flex; flex-direction: row; gap: 24px; align-items: center; }
-.lgnote .lead { font-size: 28px; }
-.lgnote .hl { color: #FFC83D; }
-.lgr { gap: 20px; }
-.lgb { display: flex; flex-direction: row; gap: 20px; align-items: flex-start; }
-.lgb .num { width: 52px; height: 52px; }
-.lgb .numt { font-size: 26px; }
-.lgc { gap: 8px; flex: 1; }
-.lgc .lead { font-size: 28px; line-height: 1.35; }
-.tay { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 26px; line-height: 1.3; color: #1C2B31; background: #E5F0EE; border-radius: 14px; padding: 8px 18px; display: flex; flex-direction: row; gap: 16px; white-space: nowrap; }
-.lbv { font-family: 'Roboto Mono', 'Courier New', monospace; letter-spacing: 0; color: #0B3C49; font-size: 26px; }
-.tay .tv { color: #1F7A7A; font-weight: 700; margin-left: auto; }
-.lggrid { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 28px; }
-.lgt { box-sizing: border-box; background: #FDFEFD; border-radius: 24px; padding: 28px 32px; display: flex; flex-direction: column; gap: 12px; justify-content: center; box-shadow: 0 10px 30px rgba(11, 60, 73, 0.10); }
-"""
+# CSS: xem slide_kit.py
 
 so_code, so_bt = kiem_tra()
 order = list(S)
@@ -1105,80 +943,6 @@ for sid, h in S.items():
 print(f"{len(S)} slide; {so_code} đoạn code và {so_bt} phép tính trên slide đều chạy đúng. Ghi vào {OUT}/project")
 
 # ---------- Bản web độc lập: ../web/buoi-1/index.html (mở bằng trình duyệt, không cần Claude) ----------
-ICON_PI = {"Activity": "PiPulseBold", "Check": "PiCheckBold", "Code": "PiCodeBold", "Key": "PiKeyBold", "Lightbulb": "PiLightbulbBold",
-           "Lightning": "PiLightningBold", "PaperPlane": "PiPaperPlaneTiltBold", "Users": "PiUsersBold", "Warning": "PiWarningBold", "Star": "PiStarFill",
-           "Play": "PiPlayBold", "Book": "PiBookOpenBold", "Database": "PiDatabaseBold", "Home": "PiHouseBold", "Search": "PiMagnifyingGlassBold",
-           "Tool": "PiToolboxBold", "Wrench": "PiWrenchBold",
-           "FileCode": "PiFileCodeBold", "Cpu": "PiCpuBold", "Brain": "PiBrainBold", "ChartBar": "PiChartBarBold", "Globe": "PiGlobeBold",
-           "GameController": "PiGameControllerBold", "Robot": "PiRobotBold", "Flask": "PiFlaskBold", "TextAa": "PiTextAaBold",
-           "Books": "PiBooksBold", "Chats": "PiChatsBold", "Package": "PiPackageBold", "Notebook": "PiNotebookBold"}
-SVG = json.loads(__import__("subprocess").check_output(
-    ["node", "-e", "const R=require('react'),S=require('react-dom/server'),p=require('react-icons/pi');"
-     f"const m={json.dumps(ICON_PI)};const o={{}};for(const k in m)o[k]=S.renderToStaticMarkup(R.createElement(p[m[k]]));"
-     "process.stdout.write(JSON.stringify(o))"], cwd=Path(__file__).parent))
-
-
-def doc_lap(h):
-    h = re.sub(r'<x-icon name="(\w+)"( class="[^"]*")?></x-icon>',
-               lambda m: f'<span class="xi{(" " + m.group(2)[8:-1]) if m.group(2) else ""}">{SVG[m.group(1)]}</span>', h)
-    return h.replace(ARROW, '<div class="arr"></div>')
-
-
-WEB_CSS = """
-html, body { margin: 0; height: 100%; background: #061E25; overflow: hidden; }
-#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
-#stage > section { position: absolute; inset: 0; width: 1920px; height: 1080px; visibility: hidden; opacity: 0; transition: opacity 250ms; }
-#stage > section.active { visibility: visible; opacity: 1; }
-#stage > section:not(.active) .in { animation: none; }
-section > aside { display: none; }
-.xi, .xi svg { display: block; width: 100%; height: 100%; }
-.ic .xi { width: 48px; height: 48px; color: #F7F9F8; }
-.ic.s80 .xi { width: 40px; height: 40px; } .ic.s64 .xi { width: 32px; height: 32px; } .ic.s48 .xi { width: 26px; height: 26px; }
-.ic.yellow .xi { color: #0B3C49; }
-.logo .xi { width: 220px; height: 220px; color: #0B3C49; }
-.xi.star { width: 32px; height: 32px; color: #C98A00; }
-.arr { clip-path: polygon(0 32%, 62% 32%, 62% 0, 100% 50%, 62% 100%, 62% 68%, 0 68%); }
-.pg::after { content: none; }
-#bar { position: fixed; left: 0; bottom: 0; height: 6px; background: #FFC83D; transition: width 250ms; z-index: 5; }
-#notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: rgba(6,30,37,.95); color: #F7F9F8;
-  font: 20px/1.5 'Be Vietnam Pro', Arial, sans-serif; padding: 18px 28px; display: none; z-index: 6; }
-#notes.on { display: block; }
-#notes b { color: #FFC83D; }
-#help { position: fixed; right: 16px; top: 12px; color: #8A9A9F; font: 14px 'Be Vietnam Pro', Arial, sans-serif; opacity: .0; transition: opacity 300ms; z-index: 6; }
-body:hover #help { opacity: .8; }
-"""
-
-WEB_JS = """
-const stage = document.getElementById('stage'), S = [...stage.children], bar = document.getElementById('bar'), notes = document.getElementById('notes');
-S.forEach((s, i) => { const p = s.querySelector('.pg'); if (p) p.textContent = i + 1; });
-let cur = 0;
-function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `scale(${k}) translate(-50%, -50%)`; }
-function frags(s) { return [...s.querySelectorAll('.fragment')]; }
-function show(i, fromEnd) {
-  cur = Math.max(0, Math.min(S.length - 1, i));
-  S.forEach((s, j) => s.classList.toggle('active', j === cur));
-  frags(S[cur]).forEach(f => f.classList.toggle('visible', !!fromEnd));
-  bar.style.width = (100 * (cur + 1) / S.length) + '%';
-  const a = S[cur].querySelector('aside');
-  notes.innerHTML = '<b>' + (cur + 1) + ' / ' + S.length + '</b> &nbsp; ' + (a ? a.innerHTML : '');
-  history.replaceState(null, '', '#' + (cur + 1));
-}
-function next() { const f = frags(S[cur]).find(f => !f.classList.contains('visible')); if (f) f.classList.add('visible'); else if (cur < S.length - 1) show(cur + 1); }
-function prev() { const v = frags(S[cur]).filter(f => f.classList.contains('visible')); if (v.length) v.pop().classList.remove('visible'); else if (cur > 0) show(cur - 1, true); }
-addEventListener('keydown', e => {
-  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
-  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
-  else if (e.key === 'Home') show(0); else if (e.key === 'End') show(S.length - 1);
-  else if (e.key === 'n' || e.key === 'N') notes.classList.toggle('on');
-  else if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-});
-addEventListener('click', e => { if (!notes.contains(e.target)) (e.clientX < innerWidth / 4 ? prev : next)(); });
-let tx = null; addEventListener('touchstart', e => tx = e.touches[0].clientX);
-addEventListener('touchend', e => { if (tx === null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) (d < 0 ? next : prev)(); tx = null; });
-addEventListener('resize', fit); fit();
-show((parseInt(location.hash.slice(1)) || 1) - 1);
-"""
-
 WEB = Path(__file__).parent.parent / "web" / "buoi-1"
 WEB.mkdir(parents=True, exist_ok=True)
 fonts = "".join(f'<link rel="stylesheet" href="{f["href"]}">' for f in deck["faces"].values())
@@ -1193,10 +957,7 @@ fonts = "".join(f'<link rel="stylesheet" href="{f["href"]}">' for f in deck["fac
 <div id="help">← → chuyển slide · F toàn màn hình · N ghi chú</div>
 <script>{WEB_JS}</script></body></html>
 """)
-(WEB.parent / "index.html").write_text("""<!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=buoi-1/"><title>Python 10 buổi</title></head>
-<body><a href="buoi-1/">Buổi 1: Làm quen Python</a></body></html>
-""")
+ghi_muc_luc(WEB.parent)
 print(f"Bản web độc lập: {WEB / 'index.html'}")
 
 # ---------- PDF đề 10 bài luyện thêm, đánh số 1–10 (không có lời giải): ../Bai_tap_them_buoi_1.pdf ----------

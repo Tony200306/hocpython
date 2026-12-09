@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buổi 2: Rẽ nhánh if / elif / else</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap">
+<style>
+body { font-family: 'Be Vietnam Pro', Arial, sans-serif; color: #3A4C53; }
+section { box-sizing: border-box; padding: 128px 128px 160px; background: #F7F9F8; display: flex; flex-direction: column; gap: 48px; counter-increment: page; }
+section.tight { gap: 36px; }
+section.dark { background: #0B3C49; padding: 128px; }
+h1 { font-size: 120px; font-weight: 800; line-height: 1.05; color: #F7F9F8; margin: 0; }
+h2 { font-size: 64px; font-weight: 700; line-height: 1.1; color: #0B3C49; margin: 0; }
+h3 { font-size: 44px; font-weight: 700; line-height: 1.15; color: #0B3C49; margin: 0; }
+p { margin: 0; }
+.h3s { font-size: 32px; }
+.lead { font-size: 32px; line-height: 1.4; color: #3A4C53; }
+.small { font-size: 24px; line-height: 1.35; color: #5E7075; }
+.light, .lead.light { color: #F7F9F8; }
+.soft { color: #BFD8D5; }
+.light-h { color: #F7F9F8; }
+.hl { color: #1F7A7A; font-weight: 700; }
+.callout .hl, .dcard .hl, .hrow .light .hl { color: #FFC83D; }
+.teal-t { color: #1F7A7A; } .coral-t { color: #C2410C; } .green-t { color: #1E7A46; } .dark-t { color: #0B3C49; } .yellow-t { color: #FFC83D; }
+
+.row { display: flex; flex-direction: row; gap: 40px; }
+.row.center { align-items: center; }
+.col { display: flex; flex-direction: column; gap: 24px; }
+.col.tight { gap: 8px; }
+.grow { flex: 1; }
+.w200 { width: 200px; } .w400 { width: 400px; } .w560 { width: 560px; } .w600 { width: 600px; } .w760 { width: 760px; }
+.center-x { align-items: center; }
+.gap24 { height: 24px; }
+
+.card { box-sizing: border-box; background: #E5F0EE; border-radius: 24px; padding: 36px 40px; display: flex; flex-direction: column; gap: 20px; }
+.card.white { background: #FDFEFD; box-shadow: 0 10px 30px rgba(11, 60, 73, 0.12); }
+.card.bad { background: #FDFEFD; border: 4px solid #C2410C; gap: 12px; padding: 28px 32px; }
+.card.good { background: #E5F0EE; border: 4px solid #1E7A46; gap: 12px; padding: 28px 32px; }
+.callout { background: #0B3C49; border-radius: 24px; padding: 28px 40px; display: flex; flex-direction: row; gap: 32px; align-items: center; }
+.hrow { display: flex; flex-direction: row; gap: 24px; align-items: center; }
+
+.ic { width: 96px; height: 96px; border-radius: 48px; background: #1F7A7A; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ic x-icon { width: 48px; height: 48px; color: #F7F9F8; }
+.ic.s80 { width: 80px; height: 80px; border-radius: 40px; }
+.ic.s80 x-icon { width: 40px; height: 40px; }
+.ic.s64 { width: 64px; height: 64px; border-radius: 32px; }
+.ic.s64 x-icon { width: 32px; height: 32px; }
+.ic.s48 { width: 48px; height: 48px; border-radius: 24px; }
+.ic.s48 x-icon { width: 26px; height: 26px; }
+.ic.yellow { background: #FFC83D; }
+.ic.yellow x-icon { color: #0B3C49; }
+.ic.coral { background: #C2410C; }
+.ic.green { background: #1E7A46; }
+.num { width: 64px; height: 64px; border-radius: 32px; background: #1F7A7A; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.num.dark { background: #0B3C49; }
+.numt { font-size: 32px; font-weight: 700; color: #F7F9F8; line-height: 1; }
+.pill { font-size: 24px; font-weight: 700; color: #0B3C49; background: #FFC83D; padding: 6px 20px; border-radius: 24px; align-self: center; }
+
+.code { box-sizing: border-box; background: #14242B; border-radius: 24px; padding: 28px 40px 36px; display: flex; flex-direction: column; gap: 20px; box-shadow: 0 12px 32px rgba(11, 60, 73, 0.18); }
+.dots { display: flex; flex-direction: row; gap: 12px; }
+.dot { width: 18px; height: 18px; border-radius: 9px; }
+.dot.r { background: #E4572E; } .dot.y { background: #FFC83D; } .dot.g { background: #2D9A5F; }
+.src { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 32px; line-height: 1.5; color: #E8F1EF; white-space: nowrap; }
+.s { color: #FFC83D; } .f { color: #7FDCD0; } .c { color: #93A7AC; } .b { color: #FF9B7A; } .k { color: #F7A8C4; font-weight: 700; }
+.screen { box-sizing: border-box; background: #E5F0EE; border-radius: 24px; padding: 28px 40px 32px; display: flex; flex-direction: column; gap: 10px; }
+.lbl { font-size: 24px; font-weight: 700; color: #1F7A7A; letter-spacing: 3px; }
+.out { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 32px; line-height: 1.5; color: #1C2B31; white-space: nowrap; }
+.mono-m { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 32px; line-height: 1.45; color: #1C2B31; }
+.mono-l { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 32px; line-height: 1.4; color: #1C2B31; }
+.mono-xl { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 44px; font-weight: 700; line-height: 1.3; color: #0B3C49; white-space: nowrap; }
+.mono-xl.light { color: #F7F9F8; }
+.arr { width: 72px; height: 36px; background: #8A9A9F; flex-shrink: 0; align-self: center; }
+
+.cover { flex-direction: row; align-items: center; justify-content: space-between; }
+.cover-text { gap: 32px; width: 1100px; }
+.eyebrow { font-size: 24px; font-weight: 700; letter-spacing: 4px; color: #FFC83D; }
+.cover-sub { font-size: 44px; color: #FFC83D; }
+.cover-meta { font-size: 32px; color: #BFD8D5; }
+.logo { width: 440px; height: 440px; border-radius: 220px; background: #FFC83D; display: flex; align-items: center; justify-content: center; }
+.logo x-icon { width: 220px; height: 220px; color: #0B3C49; }
+.contact { display: flex; flex-direction: column; gap: 20px; margin-top: 16px; }
+.crow { display: flex; flex-direction: row; align-items: center; gap: 24px; }
+.ctext { font-size: 32px; font-weight: 600; color: #F7F9F8; }
+.avatar { width: 480px; height: 480px; border-radius: 240px; border: 12px solid #FFC83D; background: #FFFFFF; overflow: hidden; flex-shrink: 0; }
+.avatar img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.divider { flex-direction: row; align-items: center; gap: 72px; }
+.bignum { width: 280px; height: 280px; border-radius: 140px; background: #FFC83D; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.bignumt { font-size: 120px; font-weight: 800; color: #0B3C49; line-height: 1; }
+.dsub { font-size: 44px; color: #FFC83D; }
+
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; flex-direction: row; justify-content: space-between; }
+.ft { font-size: 24px; color: #5E7075; }
+.pg { font-size: 24px; color: #5E7075; }
+.pg::after { content: counter(page); }
+
+.goals { gap: 56px; width: 860px; }
+.goal { display: flex; flex-direction: row; gap: 32px; align-items: center; }
+.sched { width: 740px; gap: 36px; }
+.sline { display: flex; flex-direction: row; gap: 20px; align-items: center; }
+.sdot { width: 24px; height: 24px; border-radius: 12px; flex-shrink: 0; }
+.sdot.teal { background: #1F7A7A; } .sdot.dark { background: #0B3C49; } .sdot.grey { background: #8A9A9F; } .sdot.yellow { background: #FFC83D; } .sdot.coral { background: #E4572E; }
+.stime { font-size: 32px; font-weight: 700; color: #0B3C49; width: 130px; }
+.sact { font-size: 32px; color: #3A4C53; }
+
+.digits { display: flex; flex-direction: row; gap: 16px; }
+.dg { box-sizing: border-box; width: 112px; height: 112px; border-radius: 16px; background: #E5F0EE; border: 3px solid #E5F0EE; display: flex; align-items: center; justify-content: center; }
+.dgt { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 64px; font-weight: 700; color: #0B3C49; line-height: 1; }
+.dg.big { width: 140px; height: 140px; }
+.dg.mini { width: 80px; height: 80px; border-radius: 12px; }
+.dg.mini .dgt { font-size: 44px; }
+.dg.pick { background: #FFC83D; border-color: #FFC83D; }
+.dg.off { background: #F7F9F8; border-color: #B8C7CB; }
+.dg.off .dgt { color: #7A8A8F; }
+.dg.keep { background: #1F7A7A; border-color: #1F7A7A; }
+.dg.keep .dgt { color: #F7F9F8; }
+.dg.drop { background: #FDFEFD; border: 3px dashed #C2410C; }
+.dg.drop .dgt { color: #C2410C; }
+
+.steps { align-items: center; gap: 32px; }
+.step { display: flex; flex-direction: row; gap: 24px; align-items: center; flex: 1; }
+.boxes { gap: 32px; }
+.vbox { display: flex; flex-direction: column; gap: 16px; align-items: center; width: 240px; }
+.vname { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 32px; font-weight: 700; color: #0B3C49; }
+.vval { box-sizing: border-box; width: 240px; height: 180px; border-radius: 24px; background: #E5F0EE; border: 5px solid #1F7A7A; display: flex; align-items: center; justify-content: center; }
+.vvalt { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 44px; font-weight: 700; color: #1C2B31; }
+.tname { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 120px; font-weight: 700; color: #1F7A7A; line-height: 1.1; }
+.ans { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 120px; font-weight: 700; color: #C2410C; line-height: 1.1; }
+.green-t.h3, h3.green-t { color: #1E7A46; } h3.coral-t { color: #C2410C; }
+
+.grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 32px; }
+.tile { box-sizing: border-box; background: #E5F0EE; border-radius: 24px; padding: 28px 32px 32px; display: flex; flex-direction: column; gap: 12px; }
+.tile.hot { background: #FFC83D; }
+.tile.focus { background: #0B3C49; justify-content: center; }
+.op { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 64px; font-weight: 700; color: #1F7A7A; line-height: 1.1; }
+.tile.hot .op { color: #0B3C49; }
+.tile.focus .op { color: #FFC83D; }
+.opname { font-size: 32px; font-weight: 700; color: #0B3C49; }
+
+.kids { gap: 40px; align-items: flex-start; }
+.kid { display: flex; flex-direction: column; gap: 20px; align-items: center; }
+.candy { width: 80px; height: 80px; border-radius: 40px; background: #FFC83D; }
+.candy.coral { background: #E4572E; }
+.du { font-size: 32px; font-weight: 700; color: #C2410C; height: 96px; }
+.dubox { box-sizing: border-box; border: 4px dashed #C2410C; border-radius: 20px; padding: 16px 24px; display: flex; flex-direction: column; gap: 20px; }
+.eq { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 64px; font-weight: 700; color: #0B3C49; }
+
+.trow { display: flex; flex-direction: row; gap: 48px; align-items: flex-start; }
+.res { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 120px; font-weight: 800; line-height: 1.15; }
+.rows { gap: 8px; }
+.hrow2 { display: flex; flex-direction: row; gap: 40px; align-items: center; padding: 12px 32px; border-radius: 20px; }
+.hrow2.band { background: #E5F0EE; }
+.res-m { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 64px; font-weight: 700; color: #C2410C; width: 80px; line-height: 1.1; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.card.ex { gap: 14px; padding: 28px 36px 32px; }
+.meta { display: flex; flex-direction: row; gap: 12px; align-items: center; }
+.ex-eb { color: #A86A00; }
+.flow { gap: 16px; padding: 32px 36px; }
+.fact { box-sizing: border-box; background: #0B3C49; border-radius: 24px; padding: 32px 40px; display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+.factv { font-size: 44px; font-weight: 800; color: #FFC83D; line-height: 1.1; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 32px; }
+.card.use { justify-content: center; gap: 20px; }
+.chip { font-size: 24px; font-weight: 700; color: #0B3C49; background: #FDFEFD; border: 3px solid #B8C7CB; padding: 10px 18px; border-radius: 16px; }
+.chip.dark { background: #0B3C49; color: #F7F9F8; border-color: #0B3C49; }
+.chip.hot { background: #FFC83D; border-color: #FFC83D; }
+.pipe { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+.arr.s { width: 40px; height: 24px; }
+.pstep { box-sizing: border-box; background: #E5F0EE; border-radius: 20px; padding: 24px 28px; display: flex; flex-direction: column; gap: 6px; }
+.pstep.dark { background: #0B3C49; } .pstep.dark .lead { color: #F7F9F8; } .pstep.dark .small { color: #BFD8D5; }
+.pstep.hot { background: #FFC83D; } .pstep.hot .small { color: #3A4C53; }
+.bcrow { display: flex; flex-direction: row; align-items: center; gap: 28px; background: #E5F0EE; border-radius: 20px; padding: 16px 28px; }
+.bcsrc { width: 380px; flex-shrink: 0; font-weight: 700; }
+.bcsrc .s { color: #A86A00; } .bcsrc .f { color: #1F7A7A; }
+.ops { display: flex; flex-direction: row; flex-wrap: wrap; gap: 10px; flex: 1; }
+.opc { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 24px; color: #7FDCD0; background: #14242B; padding: 6px 14px; border-radius: 10px; }
+.err { color: #C2410C; font-weight: 700; }
+.bars { gap: 28px; }
+.bar-row { display: flex; flex-direction: row; align-items: center; gap: 24px; }
+.bar-lbl { width: 270px; flex-shrink: 0; }
+.bar-track { flex: 1; display: flex; flex-direction: row; align-items: center; gap: 16px; }
+.bar { height: 60px; border-radius: 12px; background: #1F7A7A; flex-shrink: 0; }
+.bar.np { background: #FFC83D; } .bar.py { background: #C2410C; }
+.bar-val { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 32px; font-weight: 700; color: #0B3C49; white-space: nowrap; }
+.bar-x { width: 220px; flex-shrink: 0; text-align: right; }
+.tbl { display: grid; grid-template-columns: 250px 1fr 1fr 1fr 1fr; border-radius: 24px; overflow: hidden; }
+.th { background: #0B3C49; padding: 20px 24px; } .th.pyc { background: #1F7A7A; }
+.tht { font-size: 32px; font-weight: 800; color: #F7F9F8; }
+.td { background: #FDFEFD; padding: 16px 24px; display: flex; align-items: center; }
+.td.alt { background: #EEF5F3; } .td.pyc { background: #FFF3CF; } .td.alt.pyc { background: #FDEBB5; }
+.tcell { font-size: 26px; line-height: 1.3; color: #1C2B31; }
+.lv { display: flex; flex-direction: row; gap: 8px; }
+.lvd { width: 24px; height: 24px; border-radius: 12px; background: #D5E3E0; }
+.lvd.on { background: #1F7A7A; }
+.card.good2 { background: #E3F2E9; } .card.bad2 { background: #FBEDE5; }
+.my { gap: 2px; }
+.stack { gap: 0; }
+.layer { box-sizing: border-box; border-radius: 20px; padding: 20px 32px; display: flex; flex-direction: column; gap: 4px; }
+.layer.top { background: #FFC83D; } .layer.mid { background: #1F7A7A; } .layer.bot { background: #0B3C49; }
+.layer.mid .lead, .layer.bot .lead { color: #F7F9F8; }
+.down { font-size: 24px; font-weight: 700; color: #5E7075; text-align: center; padding: 6px 0; }
+.why { gap: 28px; justify-content: center; }
+.tile.bt { gap: 8px; justify-content: center; }
+.res-b { color: #C2410C; font-weight: 700; }
+
+.luyen .card.ex { gap: 14px; padding: 28px 36px 32px; }
+.hrow .meta { margin-left: auto; flex-shrink: 0; }
+.meta .pill { white-space: nowrap; }
+.luyen .screen { padding: 18px 32px 22px; gap: 6px; }
+.luyen .out { line-height: 1.35; }
+.calc { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 40px; background: #FDFEFD; border-radius: 20px; padding: 28px 36px; }
+.star { width: 32px; height: 32px; color: #C98A00; }
+.dcard { box-sizing: border-box; background: #12323C; border-radius: 24px; padding: 40px; display: flex; flex-direction: column; gap: 24px; }
+.dnum { font-size: 64px; font-weight: 800; color: #FFC83D; line-height: 1; }
+
+.code.xl .src, .screen.xl .out { font-size: 44px; }
+.screen.white { background: #FDFEFD; }
+.row.top { align-items: flex-start; }
+.grid4.grow { grid-template-rows: 1fr 1fr; }
+.grid4.grow .tile { justify-content: space-between; }
+.card.bad, .card.good { flex: 1; justify-content: center; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0px); } }
+.in { animation: rise 500ms ease-out both; }
+.d1 { animation-delay: 100ms; } .d2 { animation-delay: 200ms; } .d3 { animation-delay: 300ms; } .d4 { animation-delay: 400ms; } .d5 { animation-delay: 500ms; }
+.fragment { opacity: 0; transition: opacity 300ms ease-out; }
+.fragment.visible { opacity: 1; }
+
+.ccq { gap: 40px; }
+.ccq-eb { color: #1F7A7A; }
+.ccq.show .ccq-eb { color: #1E7A46; }
+.ccq h2 { font-size: 64px; }
+.opts { gap: 40px; align-items: stretch; }
+.opt { box-sizing: border-box; flex: 1; background: #FDFEFD; border: 4px solid #D5E3E0; border-radius: 24px; padding: 40px; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; justify-content: center; position: relative; transition: opacity 300ms, border-color 300ms, background 300ms; box-shadow: 0 10px 30px rgba(11, 60, 73, 0.10); }
+.optl { width: 72px; height: 72px; border-radius: 36px; background: #0B3C49; color: #F7F9F8; font-size: 36px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.optv { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 88px; font-weight: 700; color: #0B3C49; line-height: 1.1; white-space: nowrap; }
+.okb { position: absolute; top: 36px; right: 36px; font-size: 28px; font-weight: 800; color: #F7F9F8; background: #1E7A46; padding: 8px 24px; border-radius: 24px; opacity: 0; transition: opacity 300ms; }
+.ccq.show .opt:not(.right) { opacity: 0.35; }
+.ccq.show .opt.right { border-color: #1E7A46; background: #E3F2E9; }
+.ccq.show .opt.right .okb { opacity: 1; }
+.ccq.show .opt.right .optl { background: #1E7A46; }
+
+.lg-eb { color: #1E7A46; }
+.loigiai .row.grow { gap: 48px; align-items: stretch; }
+.lgl { width: 900px; flex-shrink: 0; gap: 24px; }
+.code.lg { padding: 24px 36px 28px; gap: 16px; }
+.code.lg .src { font-size: 27px; line-height: 1.5; }
+.lgnote { background: #0B3C49; border-radius: 24px; padding: 22px 32px; display: flex; flex-direction: row; gap: 24px; align-items: center; }
+.lgnote .lead { font-size: 28px; }
+.lgnote .hl { color: #FFC83D; }
+.lgr { gap: 20px; }
+.lgb { display: flex; flex-direction: row; gap: 20px; align-items: flex-start; }
+.lgb .num { width: 52px; height: 52px; }
+.lgb .numt { font-size: 26px; }
+.lgc { gap: 8px; flex: 1; }
+.lgc .lead { font-size: 28px; line-height: 1.35; }
+.tay { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 26px; line-height: 1.3; color: #1C2B31; background: #E5F0EE; border-radius: 14px; padding: 8px 18px; display: flex; flex-direction: row; gap: 16px; white-space: nowrap; }
+.lbv { font-family: 'Roboto Mono', 'Courier New', monospace; letter-spacing: 0; color: #0B3C49; font-size: 26px; }
+.tay .tv { color: #1F7A7A; font-weight: 700; margin-left: auto; }
+.lggrid { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 28px; }
+.lgt { box-sizing: border-box; background: #FDFEFD; border-radius: 24px; padding: 28px 32px; display: flex; flex-direction: column; gap: 12px; justify-content: center; box-shadow: 0 10px 30px rgba(11, 60, 73, 0.10); }
+.mono-s { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 26px; line-height: 1.45; color: #1C2B31; }
+.qt { display: flex; flex-direction: row; gap: 24px; align-items: flex-start; background: #E5F0EE; border-radius: 20px; padding: 18px 28px; }
+.nms { gap: 16px; flex-wrap: wrap; }
+.nm { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 28px; font-weight: 700; padding: 4px 18px; border-radius: 12px; white-space: nowrap; }
+.nm.ok { background: #E3F2E9; color: #1E7A46; } .nm.sai { background: #FBEDE5; color: #C2410C; }
+.vd-ts { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 28px; color: #1C2B31; background: #FDFEFD; border-radius: 12px; padding: 6px 16px; white-space: nowrap; }
+.vd-ts b { color: #0B3C49; }
+.tbl.t6 { grid-template-columns: 240px repeat(5, 1fr); }
+.tbl.t6 .td { padding: 20px 22px; } .tbl.t6 .tcell { font-size: 25px; } .tbl.t6 .tht { font-size: 28px; }
+
+.w640 { width: 640px; } .w900 { width: 900px; }
+.code.md .src, .screen.md .out { font-size: 28px; }
+.mono-s { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 26px; line-height: 1.45; color: #1C2B31; }
+.tf { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 44px; font-weight: 800; padding: 4px 24px; border-radius: 14px; width: 170px; text-align: center; }
+.tf.yes { background: #E3F2E9; color: #1E7A46; } .tf.no { background: #FBEDE5; color: #C2410C; }
+.tf.sm { font-size: 30px; width: 120px; padding: 2px 12px; }
+.flowx { display: flex; flex-direction: row; align-items: center; gap: 32px; }
+.cond { width: 300px; height: 300px; background: #FFC83D; border-radius: 32px; transform: rotate(45deg); display: flex; align-items: center; justify-content: center; margin: 40px; }
+.condt { transform: rotate(-45deg); font-size: 40px; font-weight: 800; color: #0B3C49; text-align: center; }
+.branches { gap: 28px; }
+.br { box-sizing: border-box; width: 360px; border-radius: 24px; padding: 22px 32px; display: flex; flex-direction: column; gap: 4px; }
+.br.yes { background: #E3F2E9; border: 4px solid #1E7A46; } .br.no { background: #FBEDE5; border: 4px solid #C2410C; }
+.brl { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 26px; font-weight: 700; }
+.br.yes .brl { color: #1E7A46; } .br.no .brl { color: #C2410C; }
+.brt { font-size: 40px; font-weight: 800; color: #0B3C49; }
+.xet { display: flex; flex-direction: row; align-items: center; gap: 28px; border-radius: 20px; padding: 18px 28px; background: #E5F0EE; }
+.xet .xd { width: 220px; font-weight: 700; } .xet .xv { width: 110px; font-weight: 700; }
+.xet.run { background: #E3F2E9; border: 4px solid #1E7A46; } .xet.run .xv { color: #1E7A46; }
+.xet.off .xv { color: #C2410C; }
+.xet.skip { background: #F7F9F8; border: 3px dashed #B8C7CB; } .xet.skip .xd, .xet.skip .lead { color: #8A9A9F; }
+.tbl.t4 { grid-template-columns: 1fr 200px 200px 1.1fr; }
+.tbl.t4 .td { padding: 22px 28px; }
+.runs { display: grid; grid-template-columns: auto auto 1fr; gap: 14px 36px; align-items: center; background: #FDFEFD; border-radius: 24px; padding: 28px 36px; box-shadow: 0 10px 30px rgba(11, 60, 73, 0.10); }
+.runs.r2 { grid-template-columns: auto 1fr; background: #FDFEFD; box-shadow: none; }
+.rh { font-size: 24px; font-weight: 700; color: #1F7A7A; letter-spacing: 2px; text-transform: uppercase; }
+.rule { box-sizing: border-box; background: #E5F0EE; border-left: 8px solid #FFC83D; border-radius: 16px; padding: 18px 28px; display: flex; flex-direction: column; gap: 4px; }
+.gy { font-size: 28px; color: #5E7075; }
+.opts.sm .optv { font-size: 56px; }
+.ccq.cc .row.grow { align-items: stretch; gap: 48px; }
+.ccq.cc .code.ccqc { width: 820px; justify-content: center; }
+.ccq.cc .code.ccqc .src { font-size: 36px; }
+.ccq.cc .col.opts { gap: 20px; }
+.ccq.cc .opt { flex-direction: row; align-items: center; padding: 20px 32px; }
+.ccq.cc .okb { top: 50%; transform: translateY(-50%); }
+.ccq.cc .callout { padding: 20px 36px; }
+.screen.lgs { padding: 14px 28px 16px; gap: 4px; }
+.screen.lgs .out { font-size: 26px; line-height: 1.35; }
+.luyen .screen .out { font-size: 28px; }
+.card.cg { gap: 10px; padding: 24px 32px; }
+.w240 { width: 240px; flex-shrink: 0; } .w280 { width: 280px; flex-shrink: 0; }
+.code.sm .src { font-size: 24px; line-height: 1.4; }
+.ind { display: inline-block; height: 1.5em; vertical-align: top; }
+.ind.l1 { background: rgba(31, 122, 122, 0.75); } .ind.l2 { background: rgba(255, 200, 61, 0.55); }
+.w1000 { width: 1000px; flex-shrink: 0; } .w340 { width: 340px; flex-shrink: 0; gap: 16px; }
+.screen.sm { padding: 16px 24px 18px; gap: 4px; } .screen.sm .out { font-size: 24px; line-height: 1.35; }
+.ind.key { width: 40px; height: 28px; border-radius: 6px; flex-shrink: 0; }
+.tbl.tsm .td { padding: 10px 24px; } .tbl.tsm .th { padding: 14px 24px; } .tbl.tsm .tcell { font-size: 24px; }
+.qt { display: flex; flex-direction: row; gap: 24px; align-items: flex-start; background: #E5F0EE; border-radius: 20px; padding: 18px 28px; }
+.qtl { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 22px; color: #C2410C; font-weight: 700; }
+.code.lg.dai .src { font-size: 22px; line-height: 1.42; }
+.loigiai .tay { font-size: 23px; }
+.ccq.cc .opt { padding-right: 170px; }
+.tbl.t4 .td { padding: 30px 28px; }
+.tbl.t4 .mono-m { font-size: 34px; }
+
+html, body { margin: 0; height: 100%; background: #061E25; overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
+#stage > section { position: absolute; inset: 0; width: 1920px; height: 1080px; visibility: hidden; opacity: 0; transition: opacity 250ms; }
+#stage > section.active { visibility: visible; opacity: 1; }
+#stage > section:not(.active) .in { animation: none; }
+section > aside { display: none; }
+.xi, .xi svg { display: block; width: 100%; height: 100%; }
+.ic .xi { width: 48px; height: 48px; color: #F7F9F8; }
+.ic.s80 .xi { width: 40px; height: 40px; } .ic.s64 .xi { width: 32px; height: 32px; } .ic.s48 .xi { width: 26px; height: 26px; }
+.ic.yellow .xi { color: #0B3C49; }
+.logo .xi { width: 220px; height: 220px; color: #0B3C49; }
+.xi.star { width: 32px; height: 32px; color: #C98A00; }
+.arr { clip-path: polygon(0 32%, 62% 32%, 62% 0, 100% 50%, 62% 100%, 62% 68%, 0 68%); }
+.pg::after { content: none; }
+#bar { position: fixed; left: 0; bottom: 0; height: 6px; background: #FFC83D; transition: width 250ms; z-index: 5; }
+#notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: rgba(6,30,37,.95); color: #F7F9F8;
+  font: 20px/1.5 'Be Vietnam Pro', Arial, sans-serif; padding: 18px 28px; display: none; z-index: 6; }
+#notes.on { display: block; }
+#notes b { color: #FFC83D; }
+#help { position: fixed; right: 16px; top: 12px; color: #8A9A9F; font: 14px 'Be Vietnam Pro', Arial, sans-serif; opacity: .0; transition: opacity 300ms; z-index: 6; }
+body:hover #help { opacity: .8; }
+</style></head>
+<body><div id="stage">
+<section id="cover" class="dark cover" data-transition="fade">
+<div class="col cover-text">
+<p class="eyebrow in">PYTHON 10 BUỔI · BUỔI 2 / 10</p>
+<h1 class="in d1">Rẽ nhánh</h1>
+<p class="cover-sub in d2">if / elif / else và kiểm tra dữ liệu nhập</p>
+<p class="cover-meta in d3">120 phút · Học đến đâu, làm bài đến đó</p>
+</div>
+<div class="logo in d2"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M236,64a36,36,0,1,0-48,33.94V112a4,4,0,0,1-4,4H96a27.8,27.8,0,0,0-4,.29V97.94a36,36,0,1,0-24,0v60.12a36,36,0,1,0,24,0V144a4,4,0,0,1,4-4h88a28,28,0,0,0,28-28V97.94A36.07,36.07,0,0,0,236,64ZM80,52A12,12,0,1,1,68,64,12,12,0,0,1,80,52Zm0,152a12,12,0,1,1,12-12A12,12,0,0,1,80,204ZM200,76a12,12,0,1,1,12-12A12,12,0,0,1,200,76Z"></path></svg></span></div>
+<aside>Buổi 1 chương trình chạy thẳng từ trên xuống. Hôm nay chương trình biết chọn: làm việc này hay việc kia tùy điều kiện. Đây cũng là cách chương trình cuối khóa kiểm tra n, d và chọn chức năng trong menu.</aside>
+</section>
+<section id="muc-tieu" class="content ">
+<h2 class="in">Hôm nay các em sẽ làm được</h2>
+<div class="row grow top">
+<div class="col goals"><div class="goal in d1"><div class="ic "><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M236,64a36,36,0,1,0-48,33.94V112a4,4,0,0,1-4,4H96a27.8,27.8,0,0,0-4,.29V97.94a36,36,0,1,0-24,0v60.12a36,36,0,1,0,24,0V144a4,4,0,0,1,4-4h88a28,28,0,0,0,28-28V97.94A36.07,36.07,0,0,0,236,64ZM80,52A12,12,0,1,1,68,64,12,12,0,0,1,80,52Zm0,152a12,12,0,1,1,12-12A12,12,0,0,1,80,204ZM200,76a12,12,0,1,1,12-12A12,12,0,0,1,200,76Z"></path></svg></span></div><p class="lead">Viết <span class="hl">if</span>, <span class="hl">if–else</span> để chương trình chọn hướng xử lý</p></div><div class="goal in d2"><div class="ic "><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M228,128a12,12,0,0,1-12,12H128a12,12,0,0,1,0-24h88A12,12,0,0,1,228,128ZM128,76h88a12,12,0,0,0,0-24H128a12,12,0,0,0,0,24Zm88,104H128a12,12,0,0,0,0,24h88a12,12,0,0,0,0-24ZM79.51,39.51,56,63l-7.51-7.52a12,12,0,0,0-17,17l16,16a12,12,0,0,0,17,0l32-32a12,12,0,0,0-17-17Zm0,64L56,127l-7.51-7.52a12,12,0,1,0-17,17l16,16a12,12,0,0,0,17,0l32-32a12,12,0,0,0-17-17Zm0,64L56,191l-7.51-7.52a12,12,0,1,0-17,17l16,16a12,12,0,0,0,17,0l32-32a12,12,0,0,0-17-17Z"></path></svg></span></div><p class="lead">Dùng <span class="hl">if–elif–else</span> và hiểu vì sao <b>thứ tự</b> các nhánh quan trọng</p></div><div class="goal in d3"><div class="ic "><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M234.29,47.91A20,20,0,0,0,216,36H40A20,20,0,0,0,25.2,69.45l.12.14L92,140.75V216a20,20,0,0,0,31.1,16.64l32-21.33A20,20,0,0,0,164,194.66V140.75l66.67-71.16.12-.14A20,20,0,0,0,234.29,47.91Zm-91,79.89A12,12,0,0,0,140,136v56.52l-24,16V136a12,12,0,0,0-3.25-8.2L49.23,60H206.77Z"></path></svg></span></div><p class="lead">Ghép điều kiện bằng <span class="hl">and</span>, <span class="hl">or</span>, <span class="hl">not</span></p></div><div class="goal in d4"><div class="ic "><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M208,36H48A20,20,0,0,0,28,56v56c0,54.29,26.32,87.22,48.4,105.29,23.71,19.39,47.44,26,48.44,26.29a12.1,12.1,0,0,0,6.32,0c1-.28,24.73-6.9,48.44-26.29,22.08-18.07,48.4-51,48.4-105.29V56A20,20,0,0,0,208,36Zm-4,76c0,35.71-13.09,64.69-38.91,86.15A126.28,126.28,0,0,1,128,219.38a126.14,126.14,0,0,1-37.09-21.23C65.09,176.69,52,147.71,52,112V60H204ZM79.51,144.49a12,12,0,1,1,17-17L112,143l47.51-47.52a12,12,0,0,1,17,17l-56,56a12,12,0,0,1-17,0Z"></path></svg></span></div><p class="lead">Kiểm tra n, d nhập vào có đúng yêu cầu của đề không</p></div></div>
+<div class="card sched in d2"><h3>Lịch buổi học (phút)</h3><div class="sline"><div class="sdot teal"></div><p class="stime">0–15</p><p class="sact">Chữa bài, đoán True / False</p></div><div class="sline"><div class="sdot dark"></div><p class="stime">15–55</p><p class="sact">if, else, elif · bài 1–3</p></div><div class="sline"><div class="sdot grey"></div><p class="stime">55–65</p><p class="sact">Nghỉ giải lao</p></div><div class="sline"><div class="sdot yellow"></div><p class="stime">65–110</p><p class="sact">and / or, kiểm tra dữ liệu · bài 4–8</p></div><div class="sline"><div class="sdot coral"></div><p class="stime">110–120</p><p class="sact">Tổng kết, giao bài</p></div></div>
+</div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Đọc nhanh 4 mục tiêu. Nhịp buổi học giống buổi 1: mỗi phần lý thuyết ngắn có câu hỏi kiểm tra và bài luyện ngay sau.</aside>
+</section>
+<section id="dich-den" class="content tight">
+<h2 class="in">Đích đến: chương trình cuối khóa biết chọn</h2>
+<div class="row grow">
+<div class="col w900 in d1"><div class="screen md"><p class="lbl">MÀN HÌNH CHƯƠNG TRÌNH CUỐI KHÓA</p><p class="out">=========&#160;MENU&#160;=========<br>1.&#160;Đếm&#160;số&#160;lần&#160;xuất&#160;hiện&#160;của&#160;một&#160;chữ&#160;số<br>2.&#160;Xóa&#160;một&#160;chữ&#160;số&#160;để&#160;được&#160;số&#160;lớn&#160;nhất<br>0.&#160;Thoát<br>Chọn:&#160;1<br>Nhập&#160;n&#160;(n&#160;&gt;=&#160;0):&#160;4725<br>Nhập&#160;chữ&#160;số&#160;d&#160;(0-9):&#160;12<br>&#160;&#160;-&gt;&#160;Giá&#160;trị&#160;ngoài&#160;phạm&#160;vi&#160;cho&#160;phép!<br>Nhập&#160;chữ&#160;số&#160;d&#160;(0-9):&#160;7<br>Chữ&#160;số&#160;7&#160;xuất&#160;hiện&#160;1&#160;lần&#160;trong&#160;4725</p></div></div>
+<div class="col grow"><div class="card in d2"><div class="hrow"><div class="ic s64"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128ZM40,76H216a12,12,0,0,0,0-24H40a12,12,0,0,0,0,24ZM216,180H40a12,12,0,0,0,0,24H216a12,12,0,0,0,0-24Z"></path></svg></span></div><h3 class="h3s">Menu chọn chức năng</h3></div><p class="lead">Gõ <span class="hl">1</span>, <span class="hl">2</span> hay <span class="hl">0</span>: một chuỗi <span class="hl">if / elif / else</span> quyết định chạy phần nào.</p></div><div class="card in d3"><div class="hrow"><div class="ic s64"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M208,36H48A20,20,0,0,0,28,56v56c0,54.29,26.32,87.22,48.4,105.29,23.71,19.39,47.44,26,48.44,26.29a12.1,12.1,0,0,0,6.32,0c1-.28,24.73-6.9,48.44-26.29,22.08-18.07,48.4-51,48.4-105.29V56A20,20,0,0,0,208,36Zm-4,76c0,35.71-13.09,64.69-38.91,86.15A126.28,126.28,0,0,1,128,219.38a126.14,126.14,0,0,1-37.09-21.23C65.09,176.69,52,147.71,52,112V60H204ZM79.51,144.49a12,12,0,1,1,17-17L112,143l47.51-47.52a12,12,0,0,1,17,17l-56,56a12,12,0,0,1-17,0Z"></path></svg></span></div><h3 class="h3s">Kiểm tra dữ liệu nhập</h3></div><p class="lead"><span class="hl">d</span> phải từ 0 đến 9, <span class="hl">n</span> không được âm: điều kiện sai thì báo lỗi.</p></div>
+<div class="callout in d4"><div class="ic s64 yellow"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M180,232a12,12,0,0,1-12,12H88a12,12,0,0,1,0-24h80A12,12,0,0,1,180,232Zm40-128a91.51,91.51,0,0,1-35.17,72.35A12.26,12.26,0,0,0,180,186v2a20,20,0,0,1-20,20H96a20,20,0,0,1-20-20v-2a12,12,0,0,0-4.7-9.51A91.57,91.57,0,0,1,36,104.52C35.73,54.69,76,13.2,125.79,12A92,92,0,0,1,220,104Zm-24,0a68,68,0,0,0-69.65-68C89.56,36.88,59.8,67.55,60,104.38a67.71,67.71,0,0,0,26.1,53.19A35.87,35.87,0,0,1,100,184h56.1A36.13,36.13,0,0,1,170,157.49,67.68,67.68,0,0,0,196,104Zm-20.07-5.32a48.5,48.5,0,0,0-31.91-40,12,12,0,0,0-8,22.62,24.31,24.31,0,0,1,16.09,20,12,12,0,0,0,23.86-2.64Z"></path></svg></span></div><p class="lead light">Hôm nay học viên gạch thứ ba: <b>rẽ nhánh</b>.</p></div></div>
+</div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Màn hình bên trái là chương trình cuối khóa chạy thật: chọn 1, nhập n = 4725, gõ nhầm d = 12 thì bị báo lỗi, nhập lại d = 7. Vòng nhập lại là buổi 3; hôm nay học phần chọn nhánh và phần kiểm tra điều kiện.</aside>
+</section>
+<section id="p-khoi-dong" class="dark divider" data-transition="fade">
+<div class="bignum in"><p class="bignumt">1</p></div>
+<div class="col"><h1 class="in d1">Khởi động</h1><p class="dsub in d2">Phút 0–15 · Chữa bài về nhà, đoán True / False</p></div>
+<aside>Gọi 2 học sinh lên chữa hai bài về nhà của buổi 1.</aside>
+</section>
+<section id="chua-bai" class="content tight">
+<h2 class="in">Chữa bài về nhà buổi 1</h2>
+<div class="row grow"><div class="col grow in d1"><h3 class="h3s">Hình chữ nhật</h3><div class="code md"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">dai&#160;=&#160;<span class="f">int</span>(<span class="f">input</span>(<span class="s">"Dài:&#160;"</span>))<br>rong&#160;=&#160;<span class="f">int</span>(<span class="f">input</span>(<span class="s">"Rộng:&#160;"</span>))<br><span class="f">print</span>(<span class="s">f"Chu&#160;vi:&#160;{2&#160;*&#160;(dai&#160;+&#160;rong)}"</span>)<br><span class="f">print</span>(<span class="s">f"Diện&#160;tích:&#160;{dai&#160;*&#160;rong}"</span>)</p></div><div class="screen md"><p class="lbl">MÀN HÌNH</p><p class="out">Dài:&#160;5<br>Rộng:&#160;3<br>Chu&#160;vi:&#160;16<br>Diện&#160;tích:&#160;15</p></div><p class="lead">Chu vi phải có ngoặc: <span class="hl">2 * (dai + rong)</span>.</p></div><div class="col grow in d2"><h3 class="h3s">Đảo ngược số có 3 chữ số</h3><div class="code md"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">n&#160;=&#160;<span class="f">int</span>(<span class="f">input</span>(<span class="s">"n&#160;=&#160;"</span>))<br><span class="f">print</span>(n&#160;%&#160;10&#160;*&#160;100&#160;+&#160;n&#160;//&#160;10&#160;%&#160;10&#160;*&#160;10&#160;+&#160;n&#160;//&#160;100)</p></div><div class="screen md"><p class="lbl">MÀN HÌNH</p><p class="out">n&#160;=&#160;472<br>274<br><br>n&#160;=&#160;120<br>21</p></div><p class="lead">120 đảo thành 021, nhưng số nguyên không giữ số 0 ở đầu nên in <span class="hl">21</span>.</p></div></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Cho học sinh đọc code của mình trước, giáo viên chạy lại trên máy chiếu. Bài 2: hỏi lại vì sao 021 thành 21; Hàm 2 cuối khóa cũng gặp đúng chuyện này.</aside>
+</section>
+<section id="doan-tf" class="content tight">
+<h2 class="in">Đoán True hay False</h2>
+<p class="lead in d1">Viết ra giấy <span class="hl">True</span> hoặc <span class="hl">False</span> cho từng dòng, rồi bấm để xem đáp án.</p>
+<div class="col rows grow"><div class="hrow2 band in d1"><div class="num "><p class="numt">1</p></div><p class="mono-xl w640">7 &gt; 5</p><div class="hrow fragment"><p class="tf yes">True</p><p class="lead">7 lớn hơn 5</p></div></div><div class="hrow2  in d2"><div class="num "><p class="numt">2</p></div><p class="mono-xl w640">4725 % 10 == 5</p><div class="hrow fragment"><p class="tf yes">True</p><p class="lead">chữ số cuối là 5</p></div></div><div class="hrow2 band in d3"><div class="num "><p class="numt">3</p></div><p class="mono-xl w640">3 != 3</p><div class="hrow fragment"><p class="tf no">False</p><p class="lead">3 khác 3? Không</p></div></div><div class="hrow2  in d4"><div class="num "><p class="numt">4</p></div><p class="mono-xl w640">0 &lt;= 12 &lt;= 9</p><div class="hrow fragment"><p class="tf no">False</p><p class="lead">12 không nằm trong 0..9</p></div></div><div class="hrow2 band in d5"><div class="num "><p class="numt">5</p></div><p class="mono-xl w640">"5" == 5</p><div class="hrow fragment"><p class="tf no">False</p><p class="lead">chuỗi khác số</p></div></div></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Mỗi lần bấm hiện một đáp án. Câu 5 hay bị đoán True: "5" là chuỗi, 5 là số nên không bằng nhau. Mọi điều kiện trong if hôm nay đều là những biểu thức True / False như thế này.</aside>
+</section>
+<section id="p-if" class="dark divider" data-transition="fade">
+<div class="bignum in"><p class="bignumt">2</p></div>
+<div class="col"><h1 class="in d1">if, else, elif</h1><p class="dsub in d2">Phút 15–55 · Chọn hướng xử lý theo điều kiện · bài 1–3</p></div>
+<aside>Giáo viên gõ code, học sinh gõ theo. Hết phần này nghỉ giải lao 10 phút.</aside>
+</section>
+<section id="re-nhanh" class="content tight">
+<h2 class="in">Chương trình cũng cần biết chọn</h2>
+<p class="lead in d1">Đời thường: <b>nếu</b> trời mưa <b>thì</b> mang ô, <b>không thì</b> đội mũ. Python viết đúng như vậy.</p>
+<div class="row grow center">
+<div class="flowx in d2"><div class="cond"><p class="condt">Trời mưa?</p></div><div class="arr"></div>
+<div class="col branches"><div class="br yes"><p class="brl">True</p><p class="brt">Mang ô</p></div><div class="br no"><p class="brl">False</p><p class="brt">Đội mũ</p></div></div></div>
+<div class="col grow in d3"><div class="code xl"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">mua&#160;=&#160;<span class="b">True</span><br><span class="k">if</span>&#160;mua:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Mang&#160;ô"</span>)<br><span class="k">else</span>:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Đội&#160;mũ"</span>)</p></div></div>
+</div>
+<p class="lead in d4"><span class="hl">if</span> = nếu, <span class="hl">else</span> = không thì. Mỗi lần chạy, <b>đúng một</b> trong hai nhánh được thực hiện.</p>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Hỏi lớp thêm vài ví dụ đời thường có nếu / không thì. Đổi mua = False rồi chạy lại để thấy nhánh còn lại.</aside>
+</section>
+<section id="cu-phap-if" class="content tight">
+<h2 class="in">Cú pháp lệnh if</h2>
+<div class="row grow">
+<div class="col grow"><div class="code xl in d1"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">diem&#160;=&#160;<span class="f">int</span>(<span class="f">input</span>(<span class="s">"Điểm:&#160;"</span>))<br><span class="k">if</span>&#160;diem&#160;&gt;=&#160;5:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Đạt"</span>)<br><span class="f">print</span>(<span class="s">"Hết"</span>)</p></div><div class="row in d2"><div class="screen grow"><p class="lbl">NHẬP 7</p><p class="out">Điểm:&#160;7<br>Đạt<br>Hết</p></div><div class="screen grow"><p class="lbl">NHẬP 3</p><p class="out">Điểm:&#160;3<br>Hết</p></div></div></div>
+<div class="col w600"><div class="card cg in d2"><div class="hrow"><div class="num "><p class="numt">1</p></div><h3 class="h3s">Điều kiện</h3></div><p class="lead">biểu thức cho <span class="hl">True</span> hoặc <span class="hl">False</span>, như <span class="hl">diem &gt;= 5</span></p></div><div class="card cg in d3"><div class="hrow"><div class="num "><p class="numt">2</p></div><h3 class="h3s">Dấu hai chấm</h3></div><p class="lead">bắt buộc ở cuối dòng <span class="hl">if</span></p></div><div class="card cg in d4"><div class="hrow"><div class="num "><p class="numt">3</p></div><h3 class="h3s">Thụt lề 4 dấu cách</h3></div><p class="lead">các dòng thụt vào là phần <b>thuộc</b> <span class="hl">if</span></p></div></div>
+</div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Chạy hai lần: nhập 7 rồi nhập 3. Dòng print("Hết") không thụt lề nên luôn chạy. Trong Thonny và VS Code, gõ dấu hai chấm rồi Enter là tự thụt lề.</aside>
+</section>
+<section id="ccq-1" class="content ccq">
+<p class="eyebrow ccq-eb in ">CÂU HỎI KIỂM TRA · 1 / 5</p>
+<h2 class="in d1">Dòng <span class="hl">if</span> nào viết <b>đúng</b> cú pháp?</h2>
+<div class="row opts grow sm"><div class="opt  in d2"><div class="optl">A</div><p class="optv">if n &gt; 0</p><p class="okb">✓ Đúng</p></div><div class="opt right in d3"><div class="optl">B</div><p class="optv">if n &gt; 0:</p><p class="okb">✓ Đúng</p></div><div class="opt  in d4"><div class="optl">C</div><p class="optv">if n &gt; 0;</p><p class="okb">✓ Đúng</p></div></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Cho cả lớp giơ tay theo A, B, C rồi mới bấm.</aside>
+</section>
+<section id="ccq-1-dap-an" class="content ccq show">
+<p class="eyebrow ccq-eb ">ĐÁP ÁN · CÂU 1 / 5</p>
+<h2 class="d1">Dòng <span class="hl">if</span> nào viết <b>đúng</b> cú pháp?</h2>
+<div class="row opts grow sm"><div class="opt  d2"><div class="optl">A</div><p class="optv">if n &gt; 0</p><p class="okb">✓ Đúng</p></div><div class="opt right d3"><div class="optl">B</div><p class="optv">if n &gt; 0:</p><p class="okb">✓ Đúng</p></div><div class="opt  d4"><div class="optl">C</div><p class="optv">if n &gt; 0;</p><p class="okb">✓ Đúng</p></div></div>
+<div class="callout in d1"><div class="ic s64 yellow"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M180,232a12,12,0,0,1-12,12H88a12,12,0,0,1,0-24h80A12,12,0,0,1,180,232Zm40-128a91.51,91.51,0,0,1-35.17,72.35A12.26,12.26,0,0,0,180,186v2a20,20,0,0,1-20,20H96a20,20,0,0,1-20-20v-2a12,12,0,0,0-4.7-9.51A91.57,91.57,0,0,1,36,104.52C35.73,54.69,76,13.2,125.79,12A92,92,0,0,1,220,104Zm-24,0a68,68,0,0,0-69.65-68C89.56,36.88,59.8,67.55,60,104.38a67.71,67.71,0,0,0,26.1,53.19A35.87,35.87,0,0,1,100,184h56.1A36.13,36.13,0,0,1,170,157.49,67.68,67.68,0,0,0,196,104Zm-20.07-5.32a48.5,48.5,0,0,0-31.91-40,12,12,0,0,0-8,22.62,24.31,24.31,0,0,1,16.09,20,12,12,0,0,0,23.86-2.64Z"></path></svg></span></div><p class="lead light">Dòng <span class="hl">if</span> phải kết thúc bằng dấu hai chấm <span class="hl">:</span>. Thiếu dấu hai chấm hay dùng dấu chấm phẩy đều là <b>SyntaxError</b>.</p></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Đáp án: B. Dòng if phải kết thúc bằng dấu hai chấm :. Thiếu dấu hai chấm hay dùng dấu chấm phẩy đều là SyntaxError.</aside>
+</section>
+<section id="thut-le" class="content tight">
+<h2 class="in">Thụt lề quyết định dòng nào thuộc if</h2>
+<div class="row grow"><div class="col grow in d1"><p class="lead"><b>“Chúc mừng!” thụt vào: thuộc if</b></p><div class="row top"><div class="code md grow"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">diem&#160;=&#160;3<br><span class="k">if</span>&#160;diem&#160;&gt;=&#160;5:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Đạt"</span>)<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Chúc&#160;mừng!"</span>)<br><span class="f">print</span>(<span class="s">"Hết"</span>)</p></div><div class="screen w280"><p class="lbl">MÀN HÌNH</p><p class="out">Hết</p></div></div></div><div class="col grow in d2"><p class="lead"><b>“Chúc mừng!” không thụt: luôn chạy</b></p><div class="row top"><div class="code md grow"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">diem&#160;=&#160;3<br><span class="k">if</span>&#160;diem&#160;&gt;=&#160;5:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Đạt"</span>)<br><span class="f">print</span>(<span class="s">"Chúc&#160;mừng!"</span>)<br><span class="f">print</span>(<span class="s">"Hết"</span>)</p></div><div class="screen w280"><p class="lbl">MÀN HÌNH</p><p class="out">Chúc&#160;mừng!<br>Hết</p></div></div></div></div><div class="callout in d3"><div class="ic s64 yellow"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M240.26,186.1,152.81,34.23h0a28.74,28.74,0,0,0-49.62,0L15.74,186.1a27.45,27.45,0,0,0,0,27.71A28.31,28.31,0,0,0,40.55,228h174.9a28.31,28.31,0,0,0,24.79-14.19A27.45,27.45,0,0,0,240.26,186.1Zm-20.8,15.7a4.46,4.46,0,0,1-4,2.2H40.55a4.46,4.46,0,0,1-4-2.2,3.56,3.56,0,0,1,0-3.73L124,46.2a4.77,4.77,0,0,1,8,0l87.44,151.87A3.56,3.56,0,0,1,219.46,201.8ZM116,136V104a12,12,0,0,1,24,0v32a12,12,0,0,1-24,0Zm28,40a16,16,0,1,1-16-16A16,16,0,0,1,144,176Z"></path></svg></span></div><p class="lead light">Chỉ khác <b>4 dấu cách</b> ở dòng 4. Python không dùng ngoặc <span class="hl">{ }</span>: thụt lề chính là ranh giới.</p></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Cho học sinh chỉ ra điểm khác nhau giữa hai đoạn code trước khi xem màn hình. Quy ước: luôn dùng 4 dấu cách, không trộn dấu cách với Tab.</aside>
+</section>
+<section id="khoi-quy-tac" class="content tight">
+<h2 class="in">Quy tắc khối lệnh của Python</h2>
+<div class="row grow">
+<div class="col w1000"><div class="hrow in d1"><span class="ind l1 key"></span><p class="small">khối của <b>if n &gt;= 0</b></p><span class="ind l2 key"></span><p class="small">khối của <b>if n % 2 == 0</b>, lồng bên trong</p></div>
+<div class="row top"><div class="code md grow in d1"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">n&#160;=&#160;<span class="f">int</span>(<span class="f">input</span>(<span class="s">"n&#160;=&#160;"</span>))<br><span class="k">if</span>&#160;n&#160;&gt;=&#160;0:<br><span class="ind l1">&#160;&#160;&#160;&#160;</span><span class="f">print</span>(<span class="s">"Không&#160;âm"</span>)<br><span class="ind l1">&#160;&#160;&#160;&#160;</span><span class="k">if</span>&#160;n&#160;%&#160;2&#160;==&#160;0:<br><span class="ind l1">&#160;&#160;&#160;&#160;</span><span class="ind l2">&#160;&#160;&#160;&#160;</span><span class="f">print</span>(<span class="s">"Chẵn"</span>)<br><span class="ind l1">&#160;&#160;&#160;&#160;</span><span class="f">print</span>(<span class="s">"Hết&#160;khối&#160;mức&#160;1"</span>)<br><span class="f">print</span>(<span class="s">"Xong"</span>)</p></div><div class="col w340 in d2"><div class="screen sm"><p class="lbl">NHẬP 4</p><p class="out">n&#160;=&#160;4<br>Không&#160;âm<br>Chẵn<br>Hết&#160;khối&#160;mức&#160;1<br>Xong</p></div><div class="screen sm"><p class="lbl">NHẬP -3</p><p class="out">n&#160;=&#160;-3<br>Xong</p></div></div></div></div>
+<div class="col grow"><div class="qt in d2"><div class="num "><p class="numt">1</p></div><div class="col tight"><p class="lead"><b>Dòng mở khối kết thúc bằng <span class="hl">:</span></b></p><p class="small"><span class="hl">if</span>, <span class="hl">elif</span>, <span class="hl">else</span> (sau này cả <span class="hl">while</span>, <span class="hl">for</span>, <span class="hl">def</span>).</p><p class="qtl">Thiếu : → SyntaxError</p></div></div><div class="qt in d3"><div class="num "><p class="numt">2</p></div><div class="col tight"><p class="lead"><b>Lệnh cùng khối thụt vào <b>bằng nhau</b></b></p><p class="small">Quy ước 4 dấu cách. Lệch một dấu cách cũng là lỗi.</p><p class="qtl">Lệch → IndentationError</p></div></div><div class="qt in d4"><div class="num "><p class="numt">3</p></div><div class="col tight"><p class="lead"><b>Thụt <b>ít hơn</b> là hết khối</b></p><p class="small">Dòng in Xong sát lề nên nằm ngoài mọi <span class="hl">if</span>.</p></div></div><div class="qt in d5"><div class="num "><p class="numt">4</p></div><div class="col tight"><p class="lead"><b>Khối không được để trống</b></p><p class="small">Chưa viết gì thì đặt tạm <span class="hl">pass</span>.</p><p class="qtl">Trống → IndentationError</p></div></div></div>
+</div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Chỉ vào từng dải màu: mỗi dải là một khối. Khối mức 2 nằm trọn trong khối mức 1. Nhập -3: cả khối mức 1 bị bỏ qua, chỉ còn Xong. Thông báo lỗi bên phải là Python báo thật: SyntaxError: expected ':' | IndentationError: unindent does not match any outer indentation level | IndentationError: expected an indented block after 'if' statement on line 2.</aside>
+</section>
+<section id="khoi-so-sanh" class="content tight">
+<h2 class="in">Khối lệnh trong các ngôn ngữ khác</h2>
+<div class="row"><div class="col tight grow in d1"><p class="lead"><b>Python</b></p><div class="code sm"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src"><span class="k">if</span>&#160;n&#160;%&#160;2&#160;==&#160;0:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Chẵn"</span>)<br><span class="k">else</span>:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Lẻ"</span>)</p></div></div><div class="col tight grow in d2"><p class="lead"><b>C++</b></p><div class="code sm"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src"><span class="k">if</span>&#160;(n&#160;%&#160;2&#160;==&#160;0)&#160;{<br>&#160;&#160;&#160;&#160;cout&#160;&lt;&lt;&#160;<span class="s">"Chẵn"</span>;<br>}&#160;<span class="k">else</span>&#160;{<br>&#160;&#160;&#160;&#160;cout&#160;&lt;&lt;&#160;<span class="s">"Lẻ"</span>;<br>}</p></div></div><div class="col tight grow in d3"><p class="lead"><b>JavaScript</b></p><div class="code sm"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src"><span class="k">if</span>&#160;(n&#160;%&#160;2&#160;===&#160;0)&#160;{<br>&#160;&#160;console.log(<span class="s">"Chẵn"</span>);<br>}&#160;<span class="k">else</span>&#160;{<br>&#160;&#160;console.log(<span class="s">"Lẻ"</span>);<br>}</p></div></div></div>
+<div class="tbl tsm in d4"><div class="th"></div><div class="th pyc"><p class="tht">Python</p></div><div class="th "><p class="tht">C++, Java</p></div><div class="th "><p class="tht">JavaScript</p></div><div class="th "><p class="tht">Pascal</p></div><div class="td lbl-c "><p class="tcell"><b>Đánh dấu khối</b></p></div><div class="td  pyc"><p class="tcell">Thụt lề và dấu :</p></div><div class="td  "><p class="tcell">{ }</p></div><div class="td  "><p class="tcell">{ }</p></div><div class="td  "><p class="tcell">begin … end</p></div><div class="td lbl-c alt"><p class="tcell"><b>Điều kiện của if</b></p></div><div class="td alt pyc"><p class="tcell">Không cần ( )</p></div><div class="td alt "><p class="tcell">Bắt buộc ( )</p></div><div class="td alt "><p class="tcell">Bắt buộc ( )</p></div><div class="td alt "><p class="tcell">Không cần ( ), thêm then</p></div><div class="td lbl-c "><p class="tcell"><b>Kết thúc một lệnh</b></p></div><div class="td  pyc"><p class="tcell">Xuống dòng</p></div><div class="td  "><p class="tcell">Dấu ;</p></div><div class="td  "><p class="tcell">Dấu ; (bỏ được)</p></div><div class="td  "><p class="tcell">Dấu ;</p></div><div class="td lbl-c alt"><p class="tcell"><b>Thụt lề</b></p></div><div class="td alt pyc"><p class="tcell">Bắt buộc, là cú pháp</p></div><div class="td alt "><p class="tcell">Tùy ý, chỉ để dễ đọc</p></div><div class="td alt "><p class="tcell">Tùy ý, chỉ để dễ đọc</p></div><div class="td alt "><p class="tcell">Tùy ý, chỉ để dễ đọc</p></div></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Ba đoạn code làm cùng một việc: in Chẵn hoặc Lẻ; cả ba đã được chạy thử với n = 7, 10, -4 và cho cùng kết quả. C++, Java, JavaScript dùng ngoặc nhọn { } để gom khối; Pascal dùng begin … end. Python bỏ hết các ký hiệu đó, dùng chính thụt lề. JavaScript dùng === để so sánh, không cần học ở khóa này.</aside>
+</section>
+<section id="khoi-danh-lua" class="content tight">
+<h2 class="in">Cùng cách thụt lề, hai ngôn ngữ hiểu khác nhau</h2>
+<div class="row grow"><div class="col grow in d1"><p class="lead"><b>C++</b></p><div class="row top"><div class="code md grow"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src"><span class="f">int</span>&#160;n&#160;=&#160;3;<br><span class="k">if</span>&#160;(n&#160;&gt;&#160;5)<br>&#160;&#160;&#160;&#160;cout&#160;&lt;&lt;&#160;<span class="s">"A"</span>&#160;&lt;&lt;&#160;endl;<br>&#160;&#160;&#160;&#160;cout&#160;&lt;&lt;&#160;<span class="s">"B"</span>&#160;&lt;&lt;&#160;endl;</p></div><div class="screen w280"><p class="lbl">MÀN HÌNH</p><p class="out">B</p></div></div><p class="lead">Không có <span class="hl">{ }</span> thì <span class="hl">if</span> chỉ giữ <b>một</b> lệnh ngay sau nó. Dòng in B trông như ở trong <span class="hl">if</span> nhưng thật ra ở ngoài.</p></div><div class="col grow in d2"><p class="lead"><b>Python</b></p><div class="row top"><div class="code md grow"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">n&#160;=&#160;3<br><span class="k">if</span>&#160;n&#160;&gt;&#160;5:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"A"</span>)<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"B"</span>)</p></div><div class="screen w280"><p class="lbl">MÀN HÌNH</p><p class="out">(không&#160;in&#160;gì)</p></div></div><p class="lead">Hai dòng thụt vào bằng nhau nên <b>cả hai</b> thuộc <span class="hl">if</span>. 3 &gt; 5 sai nên không in gì.</p></div></div>
+<div class="callout in d3"><div class="ic s64 yellow"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M180,232a12,12,0,0,1-12,12H88a12,12,0,0,1,0-24h80A12,12,0,0,1,180,232Zm40-128a91.51,91.51,0,0,1-35.17,72.35A12.26,12.26,0,0,0,180,186v2a20,20,0,0,1-20,20H96a20,20,0,0,1-20-20v-2a12,12,0,0,0-4.7-9.51A91.57,91.57,0,0,1,36,104.52C35.73,54.69,76,13.2,125.79,12A92,92,0,0,1,220,104Zm-24,0a68,68,0,0,0-69.65-68C89.56,36.88,59.8,67.55,60,104.38a67.71,67.71,0,0,0,26.1,53.19A35.87,35.87,0,0,1,100,184h56.1A36.13,36.13,0,0,1,170,157.49,67.68,67.68,0,0,0,196,104Zm-20.07-5.32a48.5,48.5,0,0,0-31.91-40,12,12,0,0,0-8,22.62,24.31,24.31,0,0,1,16.09,20,12,12,0,0,0,23.86-2.64Z"></path></svg></span></div><p class="lead light">Trong Python, code <b>trông</b> thế nào thì <b>chạy</b> thế ấy. Với C++, trình biên dịch <span class="hl">g++ -Wall</span> phải cảnh báo riêng lỗi này: thụt lề gây hiểu lầm.</p></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Code C++ đã được biên dịch và chạy thật: in B. g++ -Wall báo cảnh báo misleading-indentation (thụt lề gây hiểu lầm). Lỗi kiểu này từng gây ra lỗ hổng bảo mật thật trong phần mềm của Apple năm 2014 (lỗi goto fail). Python tránh được vì thụt lề chính là cú pháp.</aside>
+</section>
+<section id="ccq-2" class="content ccq cc">
+<p class="eyebrow ccq-eb in ">CÂU HỎI KIỂM TRA · 2 / 5</p>
+<h2 class="in d1">Đoạn code dưới đây in ra gì?</h2>
+<div class="row grow"><div class="code md ccqc in "><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">n&#160;=&#160;3<br><span class="k">if</span>&#160;n&#160;&gt;&#160;5:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"A"</span>)<br><span class="f">print</span>(<span class="s">"B"</span>)</p></div><div class="col opts grow sm"><div class="opt right in d2"><div class="optl">A</div><p class="optv">B</p><p class="okb">✓ Đúng</p></div><div class="opt  in d3"><div class="optl">B</div><p class="optv">A rồi B</p><p class="okb">✓ Đúng</p></div><div class="opt  in d4"><div class="optl">C</div><p class="optv">Không in gì</p><p class="okb">✓ Đúng</p></div></div></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Ai chọn C: chỉ lại slide thụt lề. Dòng không thụt lề nằm ngoài if.</aside>
+</section>
+<section id="ccq-2-dap-an" class="content ccq show cc">
+<p class="eyebrow ccq-eb ">ĐÁP ÁN · CÂU 2 / 5</p>
+<h2 class="d1">Đoạn code dưới đây in ra gì?</h2>
+<div class="row grow"><div class="code md ccqc "><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">n&#160;=&#160;3<br><span class="k">if</span>&#160;n&#160;&gt;&#160;5:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"A"</span>)<br><span class="f">print</span>(<span class="s">"B"</span>)</p></div><div class="col opts grow sm"><div class="opt right d2"><div class="optl">A</div><p class="optv">B</p><p class="okb">✓ Đúng</p></div><div class="opt  d3"><div class="optl">B</div><p class="optv">A rồi B</p><p class="okb">✓ Đúng</p></div><div class="opt  d4"><div class="optl">C</div><p class="optv">Không in gì</p><p class="okb">✓ Đúng</p></div></div></div>
+<div class="callout in d1"><div class="ic s64 yellow"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M180,232a12,12,0,0,1-12,12H88a12,12,0,0,1,0-24h80A12,12,0,0,1,180,232Zm40-128a91.51,91.51,0,0,1-35.17,72.35A12.26,12.26,0,0,0,180,186v2a20,20,0,0,1-20,20H96a20,20,0,0,1-20-20v-2a12,12,0,0,0-4.7-9.51A91.57,91.57,0,0,1,36,104.52C35.73,54.69,76,13.2,125.79,12A92,92,0,0,1,220,104Zm-24,0a68,68,0,0,0-69.65-68C89.56,36.88,59.8,67.55,60,104.38a67.71,67.71,0,0,0,26.1,53.19A35.87,35.87,0,0,1,100,184h56.1A36.13,36.13,0,0,1,170,157.49,67.68,67.68,0,0,0,196,104Zm-20.07-5.32a48.5,48.5,0,0,0-31.91-40,12,12,0,0,0-8,22.62,24.31,24.31,0,0,1,16.09,20,12,12,0,0,0,23.86-2.64Z"></path></svg></span></div><p class="lead light">3 &gt; 5 là <span class="hl">False</span> nên bỏ qua dòng thụt lề <span class="hl">print("A")</span>. Dòng <span class="hl">print("B")</span> không thụt lề, không thuộc <span class="hl">if</span>, nên <b>luôn chạy</b>.</p></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Đáp án: A. 3 &gt; 5 là False nên bỏ qua dòng thụt lề print("A"). Dòng print("B") không thụt lề, không thuộc if, nên luôn chạy.</aside>
+</section>
+<section id="if-else" class="content tight">
+<h2 class="in">if – else: chọn một trong hai</h2>
+<div class="row grow">
+<div class="col grow"><div class="code xl in d1"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">tuoi&#160;=&#160;<span class="f">int</span>(<span class="f">input</span>(<span class="s">"Tuổi:&#160;"</span>))<br><span class="k">if</span>&#160;tuoi&#160;&gt;=&#160;18:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Đủ&#160;tuổi&#160;thi&#160;bằng&#160;lái"</span>)<br><span class="k">else</span>:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Chưa&#160;đủ&#160;tuổi"</span>)</p></div><div class="row in d2"><div class="screen grow"><p class="lbl">NHẬP 20</p><p class="out">Tuổi:&#160;20<br>Đủ&#160;tuổi&#160;thi&#160;bằng&#160;lái</p></div><div class="screen grow"><p class="lbl">NHẬP 15</p><p class="out">Tuổi:&#160;15<br>Chưa&#160;đủ&#160;tuổi</p></div></div></div>
+<div class="col w600">
+<div class="card in d2"><div class="hrow"><div class="ic s64"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M248.92,104,215.3,66.62A20,20,0,0,0,200.44,60H140V32a12,12,0,0,0-24,0V60H40A20,20,0,0,0,20,80v64a20,20,0,0,0,20,20h76v60a12,12,0,0,0,24,0V164h60.44a20,20,0,0,0,14.86-6.62L248.92,120A12,12,0,0,0,248.92,104Zm-50.26,36H44V84H198.66l25.2,28Z"></path></svg></span></div><h3 class="h3s">else không có điều kiện</h3></div><p class="lead"><span class="hl">else</span> chạy khi điều kiện của <span class="hl">if</span> là <span class="hl">False</span>. Viết <span class="hl">else tuoi &lt; 18:</span> là <b>sai cú pháp</b>.</p></div>
+<div class="card in d3"><div class="hrow"><div class="ic s64"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"></path></svg></span></div><h3 class="h3s">Luôn đúng một nhánh</h3></div><p class="lead">Không bao giờ cả hai nhánh cùng chạy, cũng không bao giờ cả hai cùng bỏ qua.</p></div>
+</div></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Bài 1 trên lớp (chẵn, lẻ) dùng đúng mẫu if – else này. Hỏi: muốn in Chẵn khi nào? Khi n chia 2 dư 0.</aside>
+</section>
+<section id="bai-1-2" class="content tight luyen">
+<p class="eyebrow ex-eb in">LUYỆN TẬP · KHOẢNG 10 PHÚT</p>
+<h2 class="in d1">Bài 1–2: if – else</h2>
+<div class="row grow"><div class="card ex grow in d2"><div class="hrow"><div class="num "><p class="numt">1</p></div><h3>Chẵn hay lẻ</h3><div class="meta"><span class="xi star"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"></path></svg></span></div></div><p class="lead">Nhập số nguyên n, in <span class="hl">Chẵn</span> hoặc <span class="hl">Lẻ</span>.</p><div class="grow"></div><div class="screen white"><p class="lbl">MÀN HÌNH MẪU</p><p class="out">n&#160;=&#160;7<br>Lẻ<br><br>n&#160;=&#160;10<br>Chẵn</p></div></div><div class="card ex grow in d3"><div class="hrow"><div class="num "><p class="numt">2</p></div><h3>Lớn nhất trong 3 số</h3><div class="meta"><span class="xi star"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"></path></svg></span></div></div><p class="lead">Nhập 3 số nguyên a, b, c; in số lớn nhất, <b>không dùng</b> <span class="hl">max</span>.</p><p class="lead gy">Gợi ý: Tạm coi a lớn nhất, rồi so lần lượt với b và c.</p><div class="grow"></div><div class="screen white"><p class="lbl">MÀN HÌNH MẪU</p><p class="out">a&#160;=&#160;7<br>b&#160;=&#160;12<br>c&#160;=&#160;5<br>Lớn&#160;nhất:&#160;12</p></div></div></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Một sao: ai cũng phải làm xong. Hai sao: vận dụng. Ba sao: thử thách. Nhãn Đề: nối thẳng tới đề cuối khóa, không được bỏ qua. Bài 2 không dùng max: đây là cách máy tính tìm số lớn nhất bên trong hàm max. Bài 1: n = int(input("n = ")) ; if n % 2 == 0: ;     print("Chẵn") ; else: ;     print("Lẻ") Bài 2: a = int(input("a = ")) ; b = int(input("b = ")) ; c = int(input("c = ")) ; lon = a ; if b &gt; lon: ;     lon = b ; if c &gt; lon: ;     lon = c ; print("Lớn nhất:", lon)</aside>
+</section>
+<section id="lg-1" class="content tight loigiai">
+<p class="eyebrow lg-eb in">LỜI GIẢI · BÀI 1</p>
+<h2 class="in d1">Bài 1: Chẵn hay lẻ</h2>
+<div class="row grow">
+<div class="col lgl"><div class="code lg in d1"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">n&#160;=&#160;<span class="f">int</span>(<span class="f">input</span>(<span class="s">"n&#160;=&#160;"</span>))<br><span class="c">#&#160;số&#160;chẵn:&#160;chia&#160;2&#160;dư&#160;0</span><br><span class="k">if</span>&#160;n&#160;%&#160;2&#160;==&#160;0:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Chẵn"</span>)<br><span class="k">else</span>:&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="c">#&#160;còn&#160;lại&#160;là&#160;lẻ</span><br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Lẻ"</span>)</p></div><div class="grow"></div><div class="lgnote in d4"><div class="ic s48 yellow"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M180,232a12,12,0,0,1-12,12H88a12,12,0,0,1,0-24h80A12,12,0,0,1,180,232Zm40-128a91.51,91.51,0,0,1-35.17,72.35A12.26,12.26,0,0,0,180,186v2a20,20,0,0,1-20,20H96a20,20,0,0,1-20-20v-2a12,12,0,0,0-4.7-9.51A91.57,91.57,0,0,1,36,104.52C35.73,54.69,76,13.2,125.79,12A92,92,0,0,1,220,104Zm-24,0a68,68,0,0,0-69.65-68C89.56,36.88,59.8,67.55,60,104.38a67.71,67.71,0,0,0,26.1,53.19A35.87,35.87,0,0,1,100,184h56.1A36.13,36.13,0,0,1,170,157.49,67.68,67.68,0,0,0,196,104Zm-20.07-5.32a48.5,48.5,0,0,0-31.91-40,12,12,0,0,0-8,22.62,24.31,24.31,0,0,1,16.09,20,12,12,0,0,0,23.86-2.64Z"></path></svg></span></div><p class="lead light">Số âm cũng đúng: <span class="hl">-4 % 2</span> là <span class="hl">0</span> nên -4 là chẵn.</p></div></div>
+<div class="col grow lgr"><p class="lbl in d1">CHẠY TAY VỚI&#160;&#160;<span class="lbv">7</span></p><div class="screen lgs in d1"><p class="lbl">MÀN HÌNH</p><p class="out">n&#160;=&#160;7<br>Lẻ</p></div><div class="lgb in d2"><div class="num "><p class="numt">1</p></div><div class="col lgc"><p class="lead">Lấy phần dư khi chia cho 2.</p><p class="tay"><span class="te">n&#160;%&#160;2</span><span class="tv">→ 1</span></p></div></div><div class="lgb in d3"><div class="num "><p class="numt">2</p></div><div class="col lgc"><p class="lead">Dư 0 thì chẵn. Ở đây điều kiện sai nên chạy nhánh <span class="hl">else</span>.</p><p class="tay"><span class="te">n&#160;%&#160;2&#160;==&#160;0</span><span class="tv">→ False</span></p></div></div></div>
+</div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Chiếu sau khi học sinh đã tự làm. Đi từng bước bên phải, cho học sinh nói giá trị trước. Số âm cũng đúng: -4 % 2 là 0 nên -4 là chẵn.</aside>
+</section>
+<section id="lg-2" class="content tight loigiai">
+<p class="eyebrow lg-eb in">LỜI GIẢI · BÀI 2</p>
+<h2 class="in d1">Bài 2: Lớn nhất trong 3 số</h2>
+<div class="row grow">
+<div class="col lgl"><div class="code lg in d1"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">a&#160;=&#160;<span class="f">int</span>(<span class="f">input</span>(<span class="s">"a&#160;=&#160;"</span>))<br>b&#160;=&#160;<span class="f">int</span>(<span class="f">input</span>(<span class="s">"b&#160;=&#160;"</span>))<br>c&#160;=&#160;<span class="f">int</span>(<span class="f">input</span>(<span class="s">"c&#160;=&#160;"</span>))<br>lon&#160;=&#160;a&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="c">#&#160;tạm&#160;coi&#160;a&#160;lớn&#160;nhất</span><br><span class="k">if</span>&#160;b&#160;&gt;&#160;lon:&#160;&#160;&#160;&#160;&#160;&#160;<span class="c">#&#160;b&#160;lớn&#160;hơn&#160;thì&#160;thay</span><br>&#160;&#160;&#160;&#160;lon&#160;=&#160;b<br><span class="k">if</span>&#160;c&#160;&gt;&#160;lon:&#160;&#160;&#160;&#160;&#160;&#160;<span class="c">#&#160;c&#160;lớn&#160;hơn&#160;thì&#160;thay</span><br>&#160;&#160;&#160;&#160;lon&#160;=&#160;c<br><span class="f">print</span>(<span class="s">"Lớn&#160;nhất:"</span>,&#160;lon)</p></div><div class="grow"></div><div class="lgnote in d4"><div class="ic s48 yellow"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M180,232a12,12,0,0,1-12,12H88a12,12,0,0,1,0-24h80A12,12,0,0,1,180,232Zm40-128a91.51,91.51,0,0,1-35.17,72.35A12.26,12.26,0,0,0,180,186v2a20,20,0,0,1-20,20H96a20,20,0,0,1-20-20v-2a12,12,0,0,0-4.7-9.51A91.57,91.57,0,0,1,36,104.52C35.73,54.69,76,13.2,125.79,12A92,92,0,0,1,220,104Zm-24,0a68,68,0,0,0-69.65-68C89.56,36.88,59.8,67.55,60,104.38a67.71,67.71,0,0,0,26.1,53.19A35.87,35.87,0,0,1,100,184h56.1A36.13,36.13,0,0,1,170,157.49,67.68,67.68,0,0,0,196,104Zm-20.07-5.32a48.5,48.5,0,0,0-31.91-40,12,12,0,0,0-8,22.62,24.31,24.31,0,0,1,16.09,20,12,12,0,0,0,23.86-2.64Z"></path></svg></span></div><p class="lead light">Hai <span class="hl">if</span> riêng, không dùng <span class="hl">elif</span>: phải so <b>cả</b> b lẫn c. Cách này thêm bao nhiêu số cũng được.</p></div></div>
+<div class="col grow lgr"><p class="lbl in d1">CHẠY TAY VỚI&#160;&#160;<span class="lbv">7, 12, 5</span></p><div class="screen lgs in d1"><p class="lbl">MÀN HÌNH</p><p class="out">a&#160;=&#160;7<br>b&#160;=&#160;12<br>c&#160;=&#160;5<br>Lớn&#160;nhất:&#160;12</p></div><div class="lgb in d2"><div class="num "><p class="numt">1</p></div><div class="col lgc"><p class="lead">Tạm coi a là lớn nhất, rồi so với b: b lớn hơn nên <span class="hl">lon</span> thành 12.</p><p class="tay"><span class="te">b&#160;&gt;&#160;a</span><span class="tv">→ True</span></p></div></div><div class="lgb in d3"><div class="num "><p class="numt">2</p></div><div class="col lgc"><p class="lead">So c với số lớn nhất hiện tại: không lớn hơn, giữ nguyên.</p><p class="tay"><span class="te">c&#160;&gt;&#160;b</span><span class="tv">→ False</span></p></div></div><div class="lgb in d4"><div class="num "><p class="numt">3</p></div><div class="col lgc"><p class="lead">Kết quả.</p><p class="tay"><span class="te">lon</span><span class="tv">→ 12</span></p></div></div></div>
+</div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Chiếu sau khi học sinh đã tự làm. Đi từng bước bên phải, cho học sinh nói giá trị trước. Hai if riêng, không dùng elif: phải so cả b lẫn c. Cách này thêm bao nhiêu số cũng được.</aside>
+</section>
+<section id="elif" class="content tight">
+<h2 class="in">if – elif – else: nhiều hơn hai hướng</h2>
+<div class="row grow">
+<div class="col w760"><div class="code in d1"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">t&#160;=&#160;<span class="f">int</span>(<span class="f">input</span>(<span class="s">"Nhiệt&#160;độ:&#160;"</span>))<br><span class="k">if</span>&#160;t&#160;&lt;&#160;15:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Lạnh"</span>)<br><span class="k">elif</span>&#160;t&#160;&lt;&#160;25:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Mát"</span>)<br><span class="k">else</span>:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Nóng"</span>)</p></div><div class="screen in d2"><p class="lbl">MÀN HÌNH</p><p class="out">Nhiệt&#160;độ:&#160;20<br>Mát</p></div></div>
+<div class="col grow">
+<p class="lead in d2">Với <span class="hl">t = 20</span>, Python xét <b>từ trên xuống</b>:</p>
+<div class="xet off in d2"><p class="mono-m xd">t &lt; 15</p><p class="mono-m xv">False</p><p class="lead">bỏ qua</p></div><div class="xet run in d3"><p class="mono-m xd">t &lt; 25</p><p class="mono-m xv">True</p><p class="lead">chạy nhánh này, in Mát</p></div><div class="xet skip in d4"><p class="mono-m xd">else</p><p class="mono-m xv">—</p><p class="lead">bỏ qua, không xét nữa</p></div>
+<p class="lead in d5">Gặp điều kiện <b>đúng đầu tiên</b> thì chạy nhánh đó rồi <b>bỏ qua tất cả</b> các nhánh còn lại.</p>
+</div></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>elif là viết tắt của else if. Có thể có bao nhiêu elif cũng được, else ở cuối thì không bắt buộc. Cho học sinh thử t = 15: t &lt; 15 là False, t &lt; 25 là True nên in Mát.</aside>
+</section>
+<section id="ccq-3" class="content ccq cc">
+<p class="eyebrow ccq-eb in ">CÂU HỎI KIỂM TRA · 3 / 5</p>
+<h2 class="in d1">Đoạn code dưới đây in ra gì?</h2>
+<div class="row grow"><div class="code md ccqc in "><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">n&#160;=&#160;15<br><span class="k">if</span>&#160;n&#160;&gt;&#160;10:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"A"</span>)<br><span class="k">elif</span>&#160;n&#160;&gt;&#160;5:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"B"</span>)</p></div><div class="col opts grow "><div class="opt right in d2"><div class="optl">A</div><p class="optv">A</p><p class="okb">✓ Đúng</p></div><div class="opt  in d3"><div class="optl">B</div><p class="optv">B</p><p class="okb">✓ Đúng</p></div><div class="opt  in d4"><div class="optl">C</div><p class="optv">A rồi B</p><p class="okb">✓ Đúng</p></div></div></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Nếu đổi elif thành if thì in cả A và B: hai if riêng được xét độc lập. Bài 7 sẽ cần đúng điều này.</aside>
+</section>
+<section id="ccq-3-dap-an" class="content ccq show cc">
+<p class="eyebrow ccq-eb ">ĐÁP ÁN · CÂU 3 / 5</p>
+<h2 class="d1">Đoạn code dưới đây in ra gì?</h2>
+<div class="row grow"><div class="code md ccqc "><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">n&#160;=&#160;15<br><span class="k">if</span>&#160;n&#160;&gt;&#160;10:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"A"</span>)<br><span class="k">elif</span>&#160;n&#160;&gt;&#160;5:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"B"</span>)</p></div><div class="col opts grow "><div class="opt right d2"><div class="optl">A</div><p class="optv">A</p><p class="okb">✓ Đúng</p></div><div class="opt  d3"><div class="optl">B</div><p class="optv">B</p><p class="okb">✓ Đúng</p></div><div class="opt  d4"><div class="optl">C</div><p class="optv">A rồi B</p><p class="okb">✓ Đúng</p></div></div></div>
+<div class="callout in d1"><div class="ic s64 yellow"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M180,232a12,12,0,0,1-12,12H88a12,12,0,0,1,0-24h80A12,12,0,0,1,180,232Zm40-128a91.51,91.51,0,0,1-35.17,72.35A12.26,12.26,0,0,0,180,186v2a20,20,0,0,1-20,20H96a20,20,0,0,1-20-20v-2a12,12,0,0,0-4.7-9.51A91.57,91.57,0,0,1,36,104.52C35.73,54.69,76,13.2,125.79,12A92,92,0,0,1,220,104Zm-24,0a68,68,0,0,0-69.65-68C89.56,36.88,59.8,67.55,60,104.38a67.71,67.71,0,0,0,26.1,53.19A35.87,35.87,0,0,1,100,184h56.1A36.13,36.13,0,0,1,170,157.49,67.68,67.68,0,0,0,196,104Zm-20.07-5.32a48.5,48.5,0,0,0-31.91-40,12,12,0,0,0-8,22.62,24.31,24.31,0,0,1,16.09,20,12,12,0,0,0,23.86-2.64Z"></path></svg></span></div><p class="lead light">15 &gt; 10 đúng nên in <span class="hl">A</span>, rồi <b>bỏ qua</b> các nhánh còn lại. Dù 15 &gt; 5 cũng đúng, nhánh <span class="hl">elif</span> không được xét.</p></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Đáp án: A. 15 &gt; 10 đúng nên in A, rồi bỏ qua các nhánh còn lại. Dù 15 &gt; 5 cũng đúng, nhánh elif không được xét.</aside>
+</section>
+<section id="thu-tu" class="content tight">
+<h2 class="in">Thứ tự các nhánh quyết định kết quả</h2>
+<p class="lead in d1">Cửa hàng: mua từ 500 nghìn giảm 20%, từ 200 nghìn giảm 10%. Khách mua <b>600</b> nghìn.</p>
+<div class="row grow"><div class="col grow in d2"><div class="hrow"><div class="ic s48 coral"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M240.26,186.1,152.81,34.23h0a28.74,28.74,0,0,0-49.62,0L15.74,186.1a27.45,27.45,0,0,0,0,27.71A28.31,28.31,0,0,0,40.55,228h174.9a28.31,28.31,0,0,0,24.79-14.19A27.45,27.45,0,0,0,240.26,186.1Zm-20.8,15.7a4.46,4.46,0,0,1-4,2.2H40.55a4.46,4.46,0,0,1-4-2.2,3.56,3.56,0,0,1,0-3.73L124,46.2a4.77,4.77,0,0,1,8,0l87.44,151.87A3.56,3.56,0,0,1,219.46,201.8ZM116,136V104a12,12,0,0,1,24,0v32a12,12,0,0,1-24,0Zm28,40a16,16,0,1,1-16-16A16,16,0,0,1,144,176Z"></path></svg></span></div><p class="lead coral-t"><b>Xét 200 trước: sai</b></p></div><div class="row top"><div class="code sm grow"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">tong&#160;=&#160;600<br><span class="k">if</span>&#160;tong&#160;&gt;=&#160;200:<br>&#160;&#160;&#160;&#160;giam&#160;=&#160;10<br><span class="k">elif</span>&#160;tong&#160;&gt;=&#160;500:<br>&#160;&#160;&#160;&#160;giam&#160;=&#160;20<br><span class="k">else</span>:<br>&#160;&#160;&#160;&#160;giam&#160;=&#160;0<br><span class="f">print</span>(<span class="s">f"Giảm&#160;{giam}%"</span>)</p></div><div class="screen w240"><p class="lbl">MÀN HÌNH</p><p class="out">Giảm&#160;10%</p></div></div></div><div class="col grow in d3"><div class="hrow"><div class="ic s48 green"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"></path></svg></span></div><p class="lead green-t"><b>Xét 500 trước: đúng</b></p></div><div class="row top"><div class="code sm grow"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">tong&#160;=&#160;600<br><span class="k">if</span>&#160;tong&#160;&gt;=&#160;500:<br>&#160;&#160;&#160;&#160;giam&#160;=&#160;20<br><span class="k">elif</span>&#160;tong&#160;&gt;=&#160;200:<br>&#160;&#160;&#160;&#160;giam&#160;=&#160;10<br><span class="k">else</span>:<br>&#160;&#160;&#160;&#160;giam&#160;=&#160;0<br><span class="f">print</span>(<span class="s">f"Giảm&#160;{giam}%"</span>)</p></div><div class="screen w240"><p class="lbl">MÀN HÌNH</p><p class="out">Giảm&#160;20%</p></div></div></div></div>
+<div class="callout in d4"><div class="ic s64 yellow"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M196,76a16,16,0,1,1-16-16A16,16,0,0,1,196,76Zm48,22.74A84.3,84.3,0,0,1,160.11,180H160a83.52,83.52,0,0,1-23.65-3.38l-7.86,7.87A12,12,0,0,1,120,188H108v12a12,12,0,0,1-12,12H84v12a12,12,0,0,1-12,12H40a20,20,0,0,1-20-20V187.31a19.86,19.86,0,0,1,5.86-14.14l53.52-53.52A84,84,0,1,1,244,98.74ZM202.43,53.57A59.48,59.48,0,0,0,158,36c-32,1-58,27.89-58,59.89a59.69,59.69,0,0,0,4.2,22.19,12,12,0,0,1-2.55,13.21L44,189v23H60V200a12,12,0,0,1,12-12H84V176a12,12,0,0,1,12-12h19l9.65-9.65a12,12,0,0,1,13.22-2.55A59.58,59.58,0,0,0,160,156h.08c32,0,58.87-26.07,59.89-58A59.55,59.55,0,0,0,202.43,53.57Z"></path></svg></span></div><p class="lead light">Với <span class="hl">&gt;=</span>, xếp mức <b>cao nhất lên trước</b>: 600 &gt;= 200 đúng ngay nên nhánh 500 không được xét.</p></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Đây là lỗi hay gặp nhất của buổi 2. Bài 3 xếp loại điểm sẽ gặp lại đúng lỗi này nếu xếp &gt;= 5 trước &gt;= 8.</aside>
+</section>
+<section id="ccq-4" class="content ccq cc">
+<p class="eyebrow ccq-eb in ">CÂU HỎI KIỂM TRA · 4 / 5</p>
+<h2 class="in d1">Đoạn code dưới đây in ra gì?</h2>
+<div class="row grow"><div class="code md ccqc in "><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">diem&#160;=&#160;9<br><span class="k">if</span>&#160;diem&#160;&gt;=&#160;5:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Trung&#160;bình"</span>)<br><span class="k">elif</span>&#160;diem&#160;&gt;=&#160;8:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Giỏi"</span>)</p></div><div class="col opts grow sm"><div class="opt  in d2"><div class="optl">A</div><p class="optv">Giỏi</p><p class="okb">✓ Đúng</p></div><div class="opt right in d3"><div class="optl">B</div><p class="optv">Trung bình</p><p class="okb">✓ Đúng</p></div><div class="opt  in d4"><div class="optl">C</div><p class="optv">Cả hai</p><p class="okb">✓ Đúng</p></div></div></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Đúng lỗi ở slide trước, chỉ đổi sang điểm số. Bài 3 sắp làm phải tránh lỗi này.</aside>
+</section>
+<section id="ccq-4-dap-an" class="content ccq show cc">
+<p class="eyebrow ccq-eb ">ĐÁP ÁN · CÂU 4 / 5</p>
+<h2 class="d1">Đoạn code dưới đây in ra gì?</h2>
+<div class="row grow"><div class="code md ccqc "><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">diem&#160;=&#160;9<br><span class="k">if</span>&#160;diem&#160;&gt;=&#160;5:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Trung&#160;bình"</span>)<br><span class="k">elif</span>&#160;diem&#160;&gt;=&#160;8:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Giỏi"</span>)</p></div><div class="col opts grow sm"><div class="opt  d2"><div class="optl">A</div><p class="optv">Giỏi</p><p class="okb">✓ Đúng</p></div><div class="opt right d3"><div class="optl">B</div><p class="optv">Trung bình</p><p class="okb">✓ Đúng</p></div><div class="opt  d4"><div class="optl">C</div><p class="optv">Cả hai</p><p class="okb">✓ Đúng</p></div></div></div>
+<div class="callout in d1"><div class="ic s64 yellow"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M180,232a12,12,0,0,1-12,12H88a12,12,0,0,1,0-24h80A12,12,0,0,1,180,232Zm40-128a91.51,91.51,0,0,1-35.17,72.35A12.26,12.26,0,0,0,180,186v2a20,20,0,0,1-20,20H96a20,20,0,0,1-20-20v-2a12,12,0,0,0-4.7-9.51A91.57,91.57,0,0,1,36,104.52C35.73,54.69,76,13.2,125.79,12A92,92,0,0,1,220,104Zm-24,0a68,68,0,0,0-69.65-68C89.56,36.88,59.8,67.55,60,104.38a67.71,67.71,0,0,0,26.1,53.19A35.87,35.87,0,0,1,100,184h56.1A36.13,36.13,0,0,1,170,157.49,67.68,67.68,0,0,0,196,104Zm-20.07-5.32a48.5,48.5,0,0,0-31.91-40,12,12,0,0,0-8,22.62,24.31,24.31,0,0,1,16.09,20,12,12,0,0,0,23.86-2.64Z"></path></svg></span></div><p class="lead light">9 &gt;= 5 đúng ngay nhánh đầu nên in <span class="hl">Trung bình</span>. Nhánh <span class="hl">&gt;= 8</span> không bao giờ được xét: phải xếp <span class="hl">&gt;= 8</span> <b>lên trước</b>.</p></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Đáp án: B. 9 &gt;= 5 đúng ngay nhánh đầu nên in Trung bình. Nhánh &gt;= 8 không bao giờ được xét: phải xếp &gt;= 8 lên trước.</aside>
+</section>
+<section id="bai-3" class="content tight luyen">
+<p class="eyebrow ex-eb in">LUYỆN TẬP · KHOẢNG 8 PHÚT</p>
+<h2 class="in d1">Bài 3: if – elif – else</h2>
+<div class="row grow"><div class="card ex grow in d2"><div class="hrow"><div class="num "><p class="numt">3</p></div><h3>Xếp loại</h3><div class="meta"><span class="xi star"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"></path></svg></span></div></div><p class="lead">Nhập điểm; xếp loại: từ 8 là Giỏi, từ 6.5 là Khá, từ 5 là Trung bình, còn lại là Yếu.</p><p class="lead gy">Gợi ý: Điểm có thể lẻ như 7.5 nên dùng <span class="hl">float()</span>. Xét từ mức cao xuống.</p><div class="grow"></div><div class="screen white"><p class="lbl">MÀN HÌNH MẪU</p><p class="out">Điểm:&#160;7.5<br>Khá<br><br>Điểm:&#160;9<br>Giỏi</p></div></div></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Đi một vòng xem ai xếp &gt;= 5 trước &gt;= 8. Thử với 9 và với 6.5 (đúng mốc Khá). Bài 3: diem = float(input("Điểm: ")) ; if diem &gt;= 8: ;     print("Giỏi") ; elif diem &gt;= 6.5: ;     print("Khá") ; elif diem &gt;= 5: ;     print("Trung bình") ; else: ;     print("Yếu")</aside>
+</section>
+<section id="lg-3" class="content tight loigiai">
+<p class="eyebrow lg-eb in">LỜI GIẢI · BÀI 3</p>
+<h2 class="in d1">Bài 3: Xếp loại</h2>
+<div class="row grow">
+<div class="col lgl"><div class="code lg in d1"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">diem&#160;=&#160;<span class="f">float</span>(<span class="f">input</span>(<span class="s">"Điểm:&#160;"</span>))&#160;&#160;<span class="c">#&#160;điểm&#160;có&#160;thể&#160;lẻ</span><br><span class="k">if</span>&#160;diem&#160;&gt;=&#160;8:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Giỏi"</span>)<br><span class="k">elif</span>&#160;diem&#160;&gt;=&#160;6.5:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Khá"</span>)<br><span class="k">elif</span>&#160;diem&#160;&gt;=&#160;5:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Trung&#160;bình"</span>)<br><span class="k">else</span>:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Yếu"</span>)</p></div><div class="grow"></div><div class="lgnote in d4"><div class="ic s48 yellow"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M180,232a12,12,0,0,1-12,12H88a12,12,0,0,1,0-24h80A12,12,0,0,1,180,232Zm40-128a91.51,91.51,0,0,1-35.17,72.35A12.26,12.26,0,0,0,180,186v2a20,20,0,0,1-20,20H96a20,20,0,0,1-20-20v-2a12,12,0,0,0-4.7-9.51A91.57,91.57,0,0,1,36,104.52C35.73,54.69,76,13.2,125.79,12A92,92,0,0,1,220,104Zm-24,0a68,68,0,0,0-69.65-68C89.56,36.88,59.8,67.55,60,104.38a67.71,67.71,0,0,0,26.1,53.19A35.87,35.87,0,0,1,100,184h56.1A36.13,36.13,0,0,1,170,157.49,67.68,67.68,0,0,0,196,104Zm-20.07-5.32a48.5,48.5,0,0,0-31.91-40,12,12,0,0,0-8,22.62,24.31,24.31,0,0,1,16.09,20,12,12,0,0,0,23.86-2.64Z"></path></svg></span></div><p class="lead light">Dùng <span class="hl">int()</span> với <span class="hl">"7.5"</span> sẽ báo lỗi <b>ValueError</b>.</p></div></div>
+<div class="col grow lgr"><p class="lbl in d1">CHẠY TAY VỚI&#160;&#160;<span class="lbv">7.5</span></p><div class="screen lgs in d1"><p class="lbl">MÀN HÌNH</p><p class="out">Điểm:&#160;7.5<br>Khá</p></div><div class="lgb in d2"><div class="num "><p class="numt">1</p></div><div class="col lgc"><p class="lead"><span class="hl">float()</span> vì điểm có thể là 7.5.</p><p class="tay"><span class="te">diem</span><span class="tv">→ 7.5</span></p></div></div><div class="lgb in d3"><div class="num "><p class="numt">2</p></div><div class="col lgc"><p class="lead">Xét từ mức cao: chưa đủ Giỏi.</p><p class="tay"><span class="te">diem&#160;&gt;=&#160;8</span><span class="tv">→ False</span></p></div></div><div class="lgb in d4"><div class="num "><p class="numt">3</p></div><div class="col lgc"><p class="lead">Đủ Khá: in Khá, bỏ qua các nhánh sau.</p><p class="tay"><span class="te">diem&#160;&gt;=&#160;6.5</span><span class="tv">→ True</span></p></div></div></div>
+</div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Chiếu sau khi học sinh đã tự làm. Đi từng bước bên phải, cho học sinh nói giá trị trước. Dùng int() với "7.5" sẽ báo lỗi ValueError.</aside>
+</section>
+<section id="p-ket-hop" class="dark divider" data-transition="fade">
+<div class="bignum in"><p class="bignumt">3</p></div>
+<div class="col"><h1 class="in d1">Ghép điều kiện, kiểm tra dữ liệu</h1><p class="dsub in d2">Phút 65–110 · and, or, not, if lồng nhau, menu · bài 4–8</p></div>
+<aside>Phần nối thẳng tới đề cuối khóa: kiểm tra d, n và menu chọn chức năng.</aside>
+</section>
+<section id="and-or-not" class="content tight">
+<h2 class="in">Ghép điều kiện: and, or, not</h2>
+<div class="tbl t4 in d1">
+<div class="th"><p class="tht">Biểu thức</p></div><div class="th"><p class="tht">d = 7</p></div><div class="th"><p class="tht">d = 12</p></div><div class="th"><p class="tht">Nghĩa</p></div>
+<div class="td "><p class="mono-m"><b>d &gt;= 0 and d &lt;= 9</b></p></div><div class="td "><p class="tf sm yes">True</p></div><div class="td "><p class="tf sm no">False</p></div><div class="td "><p class="tcell">and: <b>cả hai</b> vế đúng</p></div><div class="td alt"><p class="mono-m"><b>d &lt; 0 or d &gt; 9</b></p></div><div class="td alt"><p class="tf sm no">False</p></div><div class="td alt"><p class="tf sm yes">True</p></div><div class="td alt"><p class="tcell">or: <b>ít nhất một</b> vế đúng</p></div><div class="td "><p class="mono-m"><b>not (0 &lt;= d &lt;= 9)</b></p></div><div class="td "><p class="tf sm no">False</p></div><div class="td "><p class="tf sm yes">True</p></div><div class="td "><p class="tcell">not: <b>đảo</b> True ↔ False</p></div>
+</div>
+<div class="callout in d3"><div class="ic s64 yellow"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M180,232a12,12,0,0,1-12,12H88a12,12,0,0,1,0-24h80A12,12,0,0,1,180,232Zm40-128a91.51,91.51,0,0,1-35.17,72.35A12.26,12.26,0,0,0,180,186v2a20,20,0,0,1-20,20H96a20,20,0,0,1-20-20v-2a12,12,0,0,0-4.7-9.51A91.57,91.57,0,0,1,36,104.52C35.73,54.69,76,13.2,125.79,12A92,92,0,0,1,220,104Zm-24,0a68,68,0,0,0-69.65-68C89.56,36.88,59.8,67.55,60,104.38a67.71,67.71,0,0,0,26.1,53.19A35.87,35.87,0,0,1,100,184h56.1A36.13,36.13,0,0,1,170,157.49,67.68,67.68,0,0,0,196,104Zm-20.07-5.32a48.5,48.5,0,0,0-31.91-40,12,12,0,0,0-8,22.62,24.31,24.31,0,0,1,16.09,20,12,12,0,0,0,23.86-2.64Z"></path></svg></span></div><p class="lead light"><span class="hl">0 &lt;= d &lt;= 9</span> là cách viết gọn của <span class="hl">d &gt;= 0 and d &lt;= 9</span>. Dòng 2 và dòng 3 cùng hỏi: d <b>có sai</b> không?</p></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Đọc to từng dòng với d = 7 rồi d = 12. Dòng 2 và 3 cho cùng kết quả: hai cách viết điều kiện d không hợp lệ.</aside>
+</section>
+<section id="ccq-5" class="content ccq">
+<p class="eyebrow ccq-eb in ">CÂU HỎI KIỂM TRA · 5 / 5</p>
+<h2 class="in d1">Với <span class="hl">d = 12</span>, biểu thức <span class="hl">d &gt;= 0 or d &lt;= 9</span> cho kết quả gì?</h2>
+<div class="row opts grow "><div class="opt right in d2"><div class="optl">A</div><p class="optv">True</p><p class="okb">✓ Đúng</p></div><div class="opt  in d3"><div class="optl">B</div><p class="optv">False</p><p class="okb">✓ Đúng</p></div></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Bẫy hay gặp: dùng or để kiểm tra khoảng thì gần như số nào cũng lọt.</aside>
+</section>
+<section id="ccq-5-dap-an" class="content ccq show">
+<p class="eyebrow ccq-eb ">ĐÁP ÁN · CÂU 5 / 5</p>
+<h2 class="d1">Với <span class="hl">d = 12</span>, biểu thức <span class="hl">d &gt;= 0 or d &lt;= 9</span> cho kết quả gì?</h2>
+<div class="row opts grow "><div class="opt right d2"><div class="optl">A</div><p class="optv">True</p><p class="okb">✓ Đúng</p></div><div class="opt  d3"><div class="optl">B</div><p class="optv">False</p><p class="okb">✓ Đúng</p></div></div>
+<div class="callout in d1"><div class="ic s64 yellow"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M180,232a12,12,0,0,1-12,12H88a12,12,0,0,1,0-24h80A12,12,0,0,1,180,232Zm40-128a91.51,91.51,0,0,1-35.17,72.35A12.26,12.26,0,0,0,180,186v2a20,20,0,0,1-20,20H96a20,20,0,0,1-20-20v-2a12,12,0,0,0-4.7-9.51A91.57,91.57,0,0,1,36,104.52C35.73,54.69,76,13.2,125.79,12A92,92,0,0,1,220,104Zm-24,0a68,68,0,0,0-69.65-68C89.56,36.88,59.8,67.55,60,104.38a67.71,67.71,0,0,0,26.1,53.19A35.87,35.87,0,0,1,100,184h56.1A36.13,36.13,0,0,1,170,157.49,67.68,67.68,0,0,0,196,104Zm-20.07-5.32a48.5,48.5,0,0,0-31.91-40,12,12,0,0,0-8,22.62,24.31,24.31,0,0,1,16.09,20,12,12,0,0,0,23.86-2.64Z"></path></svg></span></div><p class="lead light"><span class="hl">or</span> chỉ cần <b>một</b> vế đúng: <span class="hl">12 &gt;= 0</span> đúng nên cả biểu thức là <span class="hl">True</span>. Kiểm tra d là chữ số phải dùng <span class="hl">and</span>.</p></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Đáp án: A. or chỉ cần một vế đúng: 12 &gt;= 0 đúng nên cả biểu thức là True. Kiểm tra d là chữ số phải dùng and.</aside>
+</section>
+<section id="if-long" class="content tight">
+<h2 class="in">if lồng nhau: hỏi tiếp khi điều kiện ngoài đúng</h2>
+<div class="row grow">
+<div class="col w900"><div class="code md in d1"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">ten&#160;=&#160;<span class="f">input</span>(<span class="s">"Tên:&#160;"</span>)<br>mk&#160;=&#160;<span class="f">input</span>(<span class="s">"Mật&#160;khẩu:&#160;"</span>)<br><span class="k">if</span>&#160;ten&#160;==&#160;<span class="s">"an"</span>:<br>&#160;&#160;&#160;&#160;<span class="k">if</span>&#160;mk&#160;==&#160;<span class="s">"123"</span>:<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Đăng&#160;nhập&#160;thành&#160;công"</span>)<br>&#160;&#160;&#160;&#160;<span class="k">else</span>:<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Sai&#160;mật&#160;khẩu"</span>)<br><span class="k">else</span>:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Không&#160;có&#160;tài&#160;khoản"</span>)</p></div></div>
+<div class="col grow">
+<div class="runs in d2"><p class="rh">Tên</p><p class="rh">Mật khẩu</p><p class="rh">Màn hình</p><p class="mono-m">an</p><p class="mono-m">123</p><p class="lead"><b>Đăng nhập thành công</b></p><p class="mono-m">an</p><p class="mono-m">000</p><p class="lead"><b>Sai mật khẩu</b></p><p class="mono-m">binh</p><p class="mono-m">123</p><p class="lead"><b>Không có tài khoản</b></p></div>
+<div class="card in d3"><p class="lead"><span class="hl">if mk == "123"</span> nằm <b>bên trong</b> <span class="hl">if ten == "an"</span>: chỉ được hỏi khi tên đúng. Tên sai thì không cần hỏi mật khẩu.</p></div>
+</div></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Thụt lề 2 mức: 4 dấu cách cho if ngoài, 8 dấu cách cho lệnh trong if trong. Hỏi lớp: viết lại bằng and được không? Được một phần (if ten == "an" and mk == "123"), nhưng khi đó không phân biệt được sai tên với sai mật khẩu.</aside>
+</section>
+<section id="kiem-tra" class="content tight">
+<h2 class="in">Kiểm tra dữ liệu trước khi xử lý</h2>
+<div class="row grow">
+<div class="col grow"><div class="code md in d1"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">tuoi&#160;=&#160;<span class="f">int</span>(<span class="f">input</span>(<span class="s">"Tuổi:&#160;"</span>))<br><span class="k">if</span>&#160;tuoi&#160;&lt;&#160;0&#160;<span class="k">or</span>&#160;tuoi&#160;&gt;&#160;120:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Tuổi&#160;không&#160;hợp&#160;lệ"</span>)<br><span class="k">else</span>:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Năm&#160;sau&#160;em"</span>,&#160;tuoi&#160;+&#160;1,&#160;<span class="s">"tuổi"</span>)</p></div><div class="row in d2"><div class="screen grow"><p class="lbl">NHẬP 150</p><p class="out">Tuổi:&#160;150<br>Tuổi&#160;không&#160;hợp&#160;lệ</p></div><div class="screen grow"><p class="lbl">NHẬP 12</p><p class="out">Tuổi:&#160;12<br>Năm&#160;sau&#160;em&#160;13&#160;tuổi</p></div></div>
+<p class="lead in d3">Mẫu chung: <b>điều kiện sai</b> thì báo lỗi; ngược lại (<span class="hl">else</span>) mới xử lý.</p></div>
+<div class="col w600"><p class="lead in d2"><b>Đề cuối khóa yêu cầu:</b></p><div class="rule in d3"><p class="lead">Chữ số d</p><p class="mono-m"><b>0 &lt;= d &lt;= 9</b></p></div><div class="rule in d4"><p class="lead">Số n</p><p class="mono-m"><b>n &gt;= 0</b></p></div><div class="rule in d5"><p class="lead">n cho chức năng 2</p><p class="mono-m"><b>n &gt;= 10</b></p></div></div>
+</div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Ba điều kiện bên phải lấy từ chương trình cuối khóa (phần nhập n, d). Bài 4 và bài 5 sắp làm chính là kiểm tra hai điều kiện đầu.</aside>
+</section>
+<section id="bai-4-5" class="content tight luyen">
+<p class="eyebrow ex-eb in">LUYỆN TẬP · KHOẢNG 10 PHÚT</p>
+<h2 class="in d1">Bài 4–5: kiểm tra dữ liệu nhập</h2>
+<div class="row grow"><div class="card ex grow in d2"><div class="hrow"><div class="num "><p class="numt">4</p></div><h3>Kiểm tra chữ số d</h3><div class="meta"><span class="xi star"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"></path></svg></span><span class="xi star"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"></path></svg></span><p class="pill">→ Đề</p></div></div><p class="lead">Nhập d; in <span class="hl">Hợp lệ</span> nếu <span class="hl">0 &lt;= d &lt;= 9</span>, ngược lại in <span class="hl">d phải là một chữ số từ 0 đến 9</span>.</p><div class="grow"></div><div class="screen white"><p class="lbl">MÀN HÌNH MẪU</p><p class="out">d&#160;=&#160;7<br>Hợp&#160;lệ<br><br>d&#160;=&#160;12<br>d&#160;phải&#160;là&#160;một&#160;chữ&#160;số&#160;từ&#160;0&#160;đến&#160;9</p></div></div><div class="card ex grow in d3"><div class="hrow"><div class="num "><p class="numt">5</p></div><h3>Kiểm tra n</h3><div class="meta"><span class="xi star"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"></path></svg></span><span class="xi star"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"></path></svg></span><p class="pill">→ Đề</p></div></div><p class="lead">Nhập n. Nếu n &lt; 0 in <span class="hl">n phải &gt;= 0</span>; nếu 0 &lt;= n &lt; 10 in <span class="hl">n quá nhỏ cho chức năng 2</span>; còn lại in <span class="hl">OK</span>.</p><p class="lead gy">Gợi ý: Ba trường hợp: <span class="hl">if</span>, <span class="hl">elif</span>, <span class="hl">else</span>.</p><div class="grow"></div><div class="screen white"><p class="lbl">MÀN HÌNH MẪU</p><p class="out">n&#160;=&#160;-5<br>n&#160;phải&#160;&gt;=&#160;0<br><br>n&#160;=&#160;7<br>n&#160;quá&#160;nhỏ&#160;cho&#160;chức&#160;năng&#160;2<br><br>n&#160;=&#160;4725<br>OK</p></div></div></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Hai thông báo này dùng lại trong chương trình cuối khóa. Bài 5 thử cả ba trường hợp: -5, 7, 4725. Bài 4: d = int(input("d = ")) ; if 0 &lt;= d &lt;= 9: ;     print("Hợp lệ") ; else: ;     print("d phải là một chữ số từ 0 đến 9") Bài 5: n = int(input("n = ")) ; if n &lt; 0: ;     print("n phải &gt;= 0") ; elif n &lt; 10: ;     print("n quá nhỏ cho chức năng 2") ; else: ;     print("OK")</aside>
+</section>
+<section id="lg-4" class="content tight loigiai">
+<p class="eyebrow lg-eb in">LỜI GIẢI · BÀI 4 · NỐI TỚI ĐỀ</p>
+<h2 class="in d1">Bài 4: Kiểm tra chữ số d</h2>
+<div class="row grow">
+<div class="col lgl"><div class="code lg in d1"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">d&#160;=&#160;<span class="f">int</span>(<span class="f">input</span>(<span class="s">"d&#160;=&#160;"</span>))<br><span class="c">#&#160;chữ&#160;số:&#160;từ&#160;0&#160;đến&#160;9</span><br><span class="k">if</span>&#160;0&#160;&lt;=&#160;d&#160;&lt;=&#160;9:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Hợp&#160;lệ"</span>)<br><span class="k">else</span>:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"d&#160;phải&#160;là&#160;một&#160;chữ&#160;số&#160;từ&#160;0&#160;đến&#160;9"</span>)</p></div><div class="grow"></div><div class="lgnote in d4"><div class="ic s48 yellow"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M180,232a12,12,0,0,1-12,12H88a12,12,0,0,1,0-24h80A12,12,0,0,1,180,232Zm40-128a91.51,91.51,0,0,1-35.17,72.35A12.26,12.26,0,0,0,180,186v2a20,20,0,0,1-20,20H96a20,20,0,0,1-20-20v-2a12,12,0,0,0-4.7-9.51A91.57,91.57,0,0,1,36,104.52C35.73,54.69,76,13.2,125.79,12A92,92,0,0,1,220,104Zm-24,0a68,68,0,0,0-69.65-68C89.56,36.88,59.8,67.55,60,104.38a67.71,67.71,0,0,0,26.1,53.19A35.87,35.87,0,0,1,100,184h56.1A36.13,36.13,0,0,1,170,157.49,67.68,67.68,0,0,0,196,104Zm-20.07-5.32a48.5,48.5,0,0,0-31.91-40,12,12,0,0,0-8,22.62,24.31,24.31,0,0,1,16.09,20,12,12,0,0,0,23.86-2.64Z"></path></svg></span></div><p class="lead light">Viết kiểu khác: <span class="hl">d &gt;= 0 and d &lt;= 9</span>. Dùng <span class="hl">or</span> là <b>sai</b>: 12 vẫn lọt.</p></div></div>
+<div class="col grow lgr"><p class="lbl in d1">CHẠY TAY VỚI&#160;&#160;<span class="lbv">12</span></p><div class="screen lgs in d1"><p class="lbl">MÀN HÌNH</p><p class="out">d&#160;=&#160;12<br>d&#160;phải&#160;là&#160;một&#160;chữ&#160;số&#160;từ&#160;0&#160;đến&#160;9</p></div><div class="lgb in d2"><div class="num "><p class="numt">1</p></div><div class="col lgc"><p class="lead">Với d = 12: vế trái đúng.</p><p class="tay"><span class="te">0&#160;&lt;=&#160;d</span><span class="tv">→ True</span></p></div></div><div class="lgb in d3"><div class="num "><p class="numt">2</p></div><div class="col lgc"><p class="lead">Vế phải sai.</p><p class="tay"><span class="te">d&#160;&lt;=&#160;9</span><span class="tv">→ False</span></p></div></div><div class="lgb in d4"><div class="num "><p class="numt">3</p></div><div class="col lgc"><p class="lead">Cả điều kiện sai nên chạy nhánh <span class="hl">else</span>.</p><p class="tay"><span class="te">0&#160;&lt;=&#160;d&#160;&lt;=&#160;9</span><span class="tv">→ False</span></p></div></div></div>
+</div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Chiếu sau khi học sinh đã tự làm. Đi từng bước bên phải, cho học sinh nói giá trị trước. Viết kiểu khác: d &gt;= 0 and d &lt;= 9. Dùng or là sai: 12 vẫn lọt.</aside>
+</section>
+<section id="lg-5" class="content tight loigiai">
+<p class="eyebrow lg-eb in">LỜI GIẢI · BÀI 5 · NỐI TỚI ĐỀ</p>
+<h2 class="in d1">Bài 5: Kiểm tra n</h2>
+<div class="row grow">
+<div class="col lgl"><div class="code lg in d1"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">n&#160;=&#160;<span class="f">int</span>(<span class="f">input</span>(<span class="s">"n&#160;=&#160;"</span>))<br><span class="k">if</span>&#160;n&#160;&lt;&#160;0:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"n&#160;phải&#160;&gt;=&#160;0"</span>)<br><span class="c">#&#160;tới&#160;đây&#160;chắc&#160;chắn&#160;n&#160;&gt;=&#160;0</span><br><span class="k">elif</span>&#160;n&#160;&lt;&#160;10:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"n&#160;quá&#160;nhỏ&#160;cho&#160;chức&#160;năng&#160;2"</span>)<br><span class="k">else</span>:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"OK"</span>)</p></div><div class="grow"></div><div class="lgnote in d4"><div class="ic s48 yellow"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M180,232a12,12,0,0,1-12,12H88a12,12,0,0,1,0-24h80A12,12,0,0,1,180,232Zm40-128a91.51,91.51,0,0,1-35.17,72.35A12.26,12.26,0,0,0,180,186v2a20,20,0,0,1-20,20H96a20,20,0,0,1-20-20v-2a12,12,0,0,0-4.7-9.51A91.57,91.57,0,0,1,36,104.52C35.73,54.69,76,13.2,125.79,12A92,92,0,0,1,220,104Zm-24,0a68,68,0,0,0-69.65-68C89.56,36.88,59.8,67.55,60,104.38a67.71,67.71,0,0,0,26.1,53.19A35.87,35.87,0,0,1,100,184h56.1A36.13,36.13,0,0,1,170,157.49,67.68,67.68,0,0,0,196,104Zm-20.07-5.32a48.5,48.5,0,0,0-31.91-40,12,12,0,0,0-8,22.62,24.31,24.31,0,0,1,16.09,20,12,12,0,0,0,23.86-2.64Z"></path></svg></span></div><p class="lead light">Nhánh <span class="hl">elif n &lt; 10</span> không cần viết <span class="hl">0 &lt;= n</span>: tới được đó nghĩa là <span class="hl">n &lt; 0</span> đã sai.</p></div></div>
+<div class="col grow lgr"><p class="lbl in d1">CHẠY TAY VỚI&#160;&#160;<span class="lbv">7</span></p><div class="screen lgs in d1"><p class="lbl">MÀN HÌNH</p><p class="out">n&#160;=&#160;7<br>n&#160;quá&#160;nhỏ&#160;cho&#160;chức&#160;năng&#160;2</p></div><div class="lgb in d2"><div class="num "><p class="numt">1</p></div><div class="col lgc"><p class="lead">Với n = 7: không âm, bỏ qua nhánh đầu.</p><p class="tay"><span class="te">n&#160;&lt;&#160;0</span><span class="tv">→ False</span></p></div></div><div class="lgb in d3"><div class="num "><p class="numt">2</p></div><div class="col lgc"><p class="lead">Nhỏ hơn 10: in thông báo, bỏ qua <span class="hl">else</span>.</p><p class="tay"><span class="te">n&#160;&lt;&#160;10</span><span class="tv">→ True</span></p></div></div></div>
+</div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Chiếu sau khi học sinh đã tự làm. Đi từng bước bên phải, cho học sinh nói giá trị trước. Nhánh elif n &lt; 10 không cần viết 0 &lt;= n: tới được đó nghĩa là n &lt; 0 đã sai.</aside>
+</section>
+<section id="menu" class="content tight">
+<h2 class="in">Menu: một chuỗi if / elif / else</h2>
+<div class="row grow">
+<div class="col w900"><div class="code md in d1"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src"><span class="f">print</span>(<span class="s">"1.&#160;Trà&#160;sữa"</span>)<br><span class="f">print</span>(<span class="s">"2.&#160;Nước&#160;cam"</span>)<br><span class="f">print</span>(<span class="s">"0.&#160;Thoát"</span>)<br>chon&#160;=&#160;<span class="f">input</span>(<span class="s">"Chọn:&#160;"</span>)<br><span class="k">if</span>&#160;chon&#160;==&#160;<span class="s">"1"</span>:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Trà&#160;sữa:&#160;25&#160;nghìn"</span>)<br><span class="k">elif</span>&#160;chon&#160;==&#160;<span class="s">"2"</span>:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Nước&#160;cam:&#160;20&#160;nghìn"</span>)<br><span class="k">elif</span>&#160;chon&#160;==&#160;<span class="s">"0"</span>:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Tạm&#160;biệt!"</span>)<br><span class="k">else</span>:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Lựa&#160;chọn&#160;không&#160;hợp&#160;lệ"</span>)</p></div></div>
+<div class="col grow"><div class="screen in d2"><p class="lbl">CHỌN 2</p><p class="out">1.&#160;Trà&#160;sữa<br>2.&#160;Nước&#160;cam<br>0.&#160;Thoát<br>Chọn:&#160;2<br>Nước&#160;cam:&#160;20&#160;nghìn</p></div><div class="screen in d3"><p class="lbl">GÕ NHẦM abc</p><p class="out">Chọn:&#160;abc<br>Lựa&#160;chọn&#160;không&#160;hợp&#160;lệ</p></div>
+<div class="card in d4"><p class="lead">So sánh với chuỗi <span class="hl">"1"</span> chứ không đổi <span class="hl">int()</span>: gõ nhầm chữ thì vẫn không lỗi, mà rơi vào <span class="hl">else</span>.</p></div></div>
+</div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Chương trình cuối khóa cũng so sánh lựa chọn với chuỗi "1", "2", "0". Bài 6 làm menu của riêng mình với Chào và Bình phương.</aside>
+</section>
+<section id="bai-6-7" class="content tight luyen">
+<p class="eyebrow ex-eb in">LUYỆN TẬP · KHOẢNG 15 PHÚT</p>
+<h2 class="in d1">Bài 6–7: menu, nhiều if riêng</h2>
+<div class="row grow"><div class="card ex grow in d2"><div class="hrow"><div class="num "><p class="numt">6</p></div><h3>Menu một lần</h3><div class="meta"><span class="xi star"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"></path></svg></span><span class="xi star"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"></path></svg></span><p class="pill">→ Đề</p></div></div><p class="lead">In menu <span class="hl">1. Chào</span>, <span class="hl">2. Bình phương</span>, <span class="hl">0. Thoát</span>; nhập lựa chọn rồi xử lý. Nhập sai in <span class="hl">Lựa chọn không hợp lệ</span>.</p><div class="grow"></div><div class="screen white"><p class="lbl">MÀN HÌNH MẪU</p><p class="out">1.&#160;Chào<br>2.&#160;Bình&#160;phương<br>0.&#160;Thoát<br>Chọn:&#160;2<br>x&#160;=&#160;5<br>Bình&#160;phương:&#160;25</p></div></div><div class="card ex grow in d3"><div class="hrow"><div class="num "><p class="numt">7</p></div><h3>d ở hàng nào?</h3><div class="meta"><span class="xi star"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"></path></svg></span><span class="xi star"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"></path></svg></span><span class="xi star"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"></path></svg></span><p class="pill">→ Đề</p></div></div><p class="lead">Nhập số có 3 chữ số và chữ số d; in d xuất hiện ở những hàng nào (trăm, chục, đơn vị), hoặc <span class="hl">Không xuất hiện</span>.</p><p class="lead gy">Gợi ý: d có thể ở nhiều hàng cùng lúc.</p><div class="grow"></div><div class="screen white"><p class="lbl">MÀN HÌNH MẪU</p><p class="out">n&#160;=&#160;474<br>d&#160;=&#160;4<br>Hàng&#160;trăm<br>Hàng&#160;đơn&#160;vị</p></div></div></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Bài 6 là khung menu của đề, buổi 3 sẽ bọc trong vòng lặp. Bài 7: hỏi vì sao không dùng elif. Bài 6: print("1. Chào") ; print("2. Bình phương") ; print("0. Thoát") ; chon = input("Chọn: ") ; if chon == "1": ;     print("Xin chào!") ; elif chon == "2": ;     x = int(input("x = ")) ;     print("Bình phương:", x * x) ; elif chon == "0": ;     print("Tạm biệt!") ; else: ;     print("Lựa chọn không hợp lệ") Bài 7: n = int(input("n = ")) ; d = int(input("d = ")) ; tram = n // 100 ; chuc = n // 10 % 10 ; dv = n % 10 ; if tram == d: ;     print("Hàng trăm") ; if chuc == d: ;     print("Hàng chục") ; if dv == d: ;     print("Hàng đơn vị") ; if tram != d and chuc != d and dv != d: ;     print("Không xuất hiện")</aside>
+</section>
+<section id="lg-6" class="content tight loigiai">
+<p class="eyebrow lg-eb in">LỜI GIẢI · BÀI 6 · NỐI TỚI ĐỀ</p>
+<h2 class="in d1">Bài 6: Menu một lần</h2>
+<div class="row grow">
+<div class="col lgl"><div class="code lg dai in d1"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src"><span class="f">print</span>(<span class="s">"1.&#160;Chào"</span>)<br><span class="f">print</span>(<span class="s">"2.&#160;Bình&#160;phương"</span>)<br><span class="f">print</span>(<span class="s">"0.&#160;Thoát"</span>)<br>chon&#160;=&#160;<span class="f">input</span>(<span class="s">"Chọn:&#160;"</span>)&#160;&#160;&#160;<span class="c">#&#160;giữ&#160;dạng&#160;chuỗi</span><br><span class="k">if</span>&#160;chon&#160;==&#160;<span class="s">"1"</span>:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Xin&#160;chào!"</span>)<br><span class="k">elif</span>&#160;chon&#160;==&#160;<span class="s">"2"</span>:<br>&#160;&#160;&#160;&#160;x&#160;=&#160;<span class="f">int</span>(<span class="f">input</span>(<span class="s">"x&#160;=&#160;"</span>))<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Bình&#160;phương:"</span>,&#160;x&#160;*&#160;x)<br><span class="k">elif</span>&#160;chon&#160;==&#160;<span class="s">"0"</span>:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Tạm&#160;biệt!"</span>)<br><span class="k">else</span>:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Lựa&#160;chọn&#160;không&#160;hợp&#160;lệ"</span>)</p></div><div class="grow"></div><div class="lgnote in d4"><div class="ic s48 yellow"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M180,232a12,12,0,0,1-12,12H88a12,12,0,0,1,0-24h80A12,12,0,0,1,180,232Zm40-128a91.51,91.51,0,0,1-35.17,72.35A12.26,12.26,0,0,0,180,186v2a20,20,0,0,1-20,20H96a20,20,0,0,1-20-20v-2a12,12,0,0,0-4.7-9.51A91.57,91.57,0,0,1,36,104.52C35.73,54.69,76,13.2,125.79,12A92,92,0,0,1,220,104Zm-24,0a68,68,0,0,0-69.65-68C89.56,36.88,59.8,67.55,60,104.38a67.71,67.71,0,0,0,26.1,53.19A35.87,35.87,0,0,1,100,184h56.1A36.13,36.13,0,0,1,170,157.49,67.68,67.68,0,0,0,196,104Zm-20.07-5.32a48.5,48.5,0,0,0-31.91-40,12,12,0,0,0-8,22.62,24.31,24.31,0,0,1,16.09,20,12,12,0,0,0,23.86-2.64Z"></path></svg></span></div><p class="lead light">Gõ nhầm <span class="hl">abc</span> không lỗi: không khớp nhánh nào nên vào <span class="hl">else</span>.</p></div></div>
+<div class="col grow lgr"><p class="lbl in d1">CHẠY TAY VỚI&#160;&#160;<span class="lbv">2, 5</span></p><div class="screen lgs in d1"><p class="lbl">MÀN HÌNH</p><p class="out">1.&#160;Chào<br>2.&#160;Bình&#160;phương<br>0.&#160;Thoát<br>Chọn:&#160;2<br>x&#160;=&#160;5<br>Bình&#160;phương:&#160;25</p></div><div class="lgb in d2"><div class="num "><p class="numt">1</p></div><div class="col lgc"><p class="lead"><span class="hl">chon</span> là chuỗi, so với <span class="hl">"1"</span>, <span class="hl">"2"</span>, <span class="hl">"0"</span>.</p><p class="tay"><span class="te">chon&#160;==&#160;"1"</span><span class="tv">→ False</span></p><p class="tay"><span class="te">chon&#160;==&#160;"2"</span><span class="tv">→ True</span></p></div></div><div class="lgb in d3"><div class="num "><p class="numt">2</p></div><div class="col lgc"><p class="lead">Nhánh 2 mới nhập x rồi tính.</p><p class="tay"><span class="te">x&#160;*&#160;x</span><span class="tv">→ 25</span></p></div></div></div>
+</div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Chiếu sau khi học sinh đã tự làm. Đi từng bước bên phải, cho học sinh nói giá trị trước. Gõ nhầm abc không lỗi: không khớp nhánh nào nên vào else.</aside>
+</section>
+<section id="lg-7" class="content tight loigiai">
+<p class="eyebrow lg-eb in">LỜI GIẢI · BÀI 7 · NỐI TỚI ĐỀ</p>
+<h2 class="in d1">Bài 7: d ở hàng nào?</h2>
+<div class="row grow">
+<div class="col lgl"><div class="code lg dai in d1"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">n&#160;=&#160;<span class="f">int</span>(<span class="f">input</span>(<span class="s">"n&#160;=&#160;"</span>))<br>d&#160;=&#160;<span class="f">int</span>(<span class="f">input</span>(<span class="s">"d&#160;=&#160;"</span>))<br>tram&#160;=&#160;n&#160;//&#160;100<br>chuc&#160;=&#160;n&#160;//&#160;10&#160;%&#160;10<br>dv&#160;=&#160;n&#160;%&#160;10<br><span class="c">#&#160;mỗi&#160;hàng&#160;một&#160;if&#160;riêng</span><br><span class="k">if</span>&#160;tram&#160;==&#160;d:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Hàng&#160;trăm"</span>)<br><span class="k">if</span>&#160;chuc&#160;==&#160;d:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Hàng&#160;chục"</span>)<br><span class="k">if</span>&#160;dv&#160;==&#160;d:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Hàng&#160;đơn&#160;vị"</span>)<br><span class="k">if</span>&#160;tram&#160;!=&#160;d&#160;<span class="k">and</span>&#160;chuc&#160;!=&#160;d&#160;<span class="k">and</span>&#160;dv&#160;!=&#160;d:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Không&#160;xuất&#160;hiện"</span>)</p></div><div class="grow"></div><div class="lgnote in d4"><div class="ic s48 yellow"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M180,232a12,12,0,0,1-12,12H88a12,12,0,0,1,0-24h80A12,12,0,0,1,180,232Zm40-128a91.51,91.51,0,0,1-35.17,72.35A12.26,12.26,0,0,0,180,186v2a20,20,0,0,1-20,20H96a20,20,0,0,1-20-20v-2a12,12,0,0,0-4.7-9.51A91.57,91.57,0,0,1,36,104.52C35.73,54.69,76,13.2,125.79,12A92,92,0,0,1,220,104Zm-24,0a68,68,0,0,0-69.65-68C89.56,36.88,59.8,67.55,60,104.38a67.71,67.71,0,0,0,26.1,53.19A35.87,35.87,0,0,1,100,184h56.1A36.13,36.13,0,0,1,170,157.49,67.68,67.68,0,0,0,196,104Zm-20.07-5.32a48.5,48.5,0,0,0-31.91-40,12,12,0,0,0-8,22.62,24.31,24.31,0,0,1,16.09,20,12,12,0,0,0,23.86-2.64Z"></path></svg></span></div><p class="lead light">Dùng <span class="hl">elif</span> thì chỉ in được <span class="hl">Hàng trăm</span>.</p></div></div>
+<div class="col grow lgr"><p class="lbl in d1">CHẠY TAY VỚI&#160;&#160;<span class="lbv">474, 4</span></p><div class="screen lgs in d1"><p class="lbl">MÀN HÌNH</p><p class="out">n&#160;=&#160;474<br>d&#160;=&#160;4<br>Hàng&#160;trăm<br>Hàng&#160;đơn&#160;vị</p></div><div class="lgb in d2"><div class="num "><p class="numt">1</p></div><div class="col lgc"><p class="lead">Tách 3 chữ số như buổi 1.</p><p class="tay"><span class="te">tram,&#160;chuc,&#160;dv</span><span class="tv">→ 4, 7, 4</span></p></div></div><div class="lgb in d3"><div class="num "><p class="numt">2</p></div><div class="col lgc"><p class="lead">Xét <b>từng</b> hàng, độc lập với nhau.</p><p class="tay"><span class="te">tram&#160;==&#160;d</span><span class="tv">→ True</span></p><p class="tay"><span class="te">dv&#160;==&#160;d</span><span class="tv">→ True</span></p></div></div><div class="lgb in d4"><div class="num "><p class="numt">3</p></div><div class="col lgc"><p class="lead">Không hàng nào bằng d mới in Không xuất hiện.</p><p class="tay"><span class="te">tram&#160;!=&#160;d&#160;and&#160;chuc&#160;!=&#160;d&#160;and&#160;dv&#160;!=&#160;d</span><span class="tv">→ False</span></p></div></div></div>
+</div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Chiếu sau khi học sinh đã tự làm. Đi từng bước bên phải, cho học sinh nói giá trị trước. Dùng elif thì chỉ in được Hàng trăm.</aside>
+</section>
+<section id="bai-8" class="content tight luyen">
+<p class="eyebrow ex-eb in">LUYỆN TẬP · KHOẢNG 8 PHÚT</p>
+<h2 class="in d1">Bài 8: thử thách</h2>
+<div class="row grow"><div class="card ex grow in d2"><div class="hrow"><div class="num "><p class="numt">8</p></div><h3>Năm nhuận</h3><div class="meta"><span class="xi star"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"></path></svg></span><span class="xi star"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"></path></svg></span><span class="xi star"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"></path></svg></span></div></div><p class="lead">Nhập năm; in <span class="hl">Năm nhuận</span> nếu năm chia hết cho 400, hoặc chia hết cho 4 nhưng không chia hết cho 100; ngược lại in <span class="hl">Không nhuận</span>.</p><p class="lead gy">Gợi ý: Ghép điều kiện bằng <span class="hl">or</span> và <span class="hl">and</span>.</p><div class="grow"></div><div class="screen white"><p class="lbl">MÀN HÌNH MẪU</p><p class="out">Năm:&#160;2024<br>Năm&#160;nhuận<br><br>Năm:&#160;1900<br>Không&#160;nhuận</p></div></div></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Ai xong sớm thử thêm: 2000 nhuận, 1900 không nhuận, 2023 không nhuận. Bài 8: nam = int(input("Năm: ")) ; a = nam % 400 == 0 ; b = nam % 4 == 0 and nam % 100 != 0 ; if a or b: ;     print("Năm nhuận") ; else: ;     print("Không nhuận")</aside>
+</section>
+<section id="lg-8" class="content tight loigiai">
+<p class="eyebrow lg-eb in">LỜI GIẢI · BÀI 8</p>
+<h2 class="in d1">Bài 8: Năm nhuận</h2>
+<div class="row grow">
+<div class="col lgl"><div class="code lg in d1"><div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div><p class="src">nam&#160;=&#160;<span class="f">int</span>(<span class="f">input</span>(<span class="s">"Năm:&#160;"</span>))<br><span class="c">#&#160;chia&#160;hết&#160;cho&#160;400</span><br>a&#160;=&#160;nam&#160;%&#160;400&#160;==&#160;0<br><span class="c">#&#160;chia&#160;hết&#160;cho&#160;4,&#160;không&#160;chia&#160;hết&#160;cho&#160;100</span><br>b&#160;=&#160;nam&#160;%&#160;4&#160;==&#160;0&#160;<span class="k">and</span>&#160;nam&#160;%&#160;100&#160;!=&#160;0<br><span class="k">if</span>&#160;a&#160;<span class="k">or</span>&#160;b:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Năm&#160;nhuận"</span>)<br><span class="k">else</span>:<br>&#160;&#160;&#160;&#160;<span class="f">print</span>(<span class="s">"Không&#160;nhuận"</span>)</p></div><div class="grow"></div><div class="lgnote in d4"><div class="ic s48 yellow"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M180,232a12,12,0,0,1-12,12H88a12,12,0,0,1,0-24h80A12,12,0,0,1,180,232Zm40-128a91.51,91.51,0,0,1-35.17,72.35A12.26,12.26,0,0,0,180,186v2a20,20,0,0,1-20,20H96a20,20,0,0,1-20-20v-2a12,12,0,0,0-4.7-9.51A91.57,91.57,0,0,1,36,104.52C35.73,54.69,76,13.2,125.79,12A92,92,0,0,1,220,104Zm-24,0a68,68,0,0,0-69.65-68C89.56,36.88,59.8,67.55,60,104.38a67.71,67.71,0,0,0,26.1,53.19A35.87,35.87,0,0,1,100,184h56.1A36.13,36.13,0,0,1,170,157.49,67.68,67.68,0,0,0,196,104Zm-20.07-5.32a48.5,48.5,0,0,0-31.91-40,12,12,0,0,0-8,22.62,24.31,24.31,0,0,1,16.09,20,12,12,0,0,0,23.86-2.64Z"></path></svg></span></div><p class="lead light">2000 chia hết cho 400 nên <b>nhuận</b>; 1900 thì <b>không</b>.</p></div></div>
+<div class="col grow lgr"><p class="lbl in d1">CHẠY TAY VỚI&#160;&#160;<span class="lbv">1900</span></p><div class="screen lgs in d1"><p class="lbl">MÀN HÌNH</p><p class="out">Năm:&#160;1900<br>Không&#160;nhuận</p></div><div class="lgb in d2"><div class="num "><p class="numt">1</p></div><div class="col lgc"><p class="lead">1900 không chia hết cho 400.</p><p class="tay"><span class="te">a</span><span class="tv">→ False</span></p></div></div><div class="lgb in d3"><div class="num "><p class="numt">2</p></div><div class="col lgc"><p class="lead">Chia hết cho 4 nhưng cũng chia hết cho 100.</p><p class="tay"><span class="te">nam&#160;%&#160;4&#160;==&#160;0</span><span class="tv">→ True</span></p><p class="tay"><span class="te">nam&#160;%&#160;100&#160;!=&#160;0</span><span class="tv">→ False</span></p></div></div><div class="lgb in d4"><div class="num "><p class="numt">3</p></div><div class="col lgc"><p class="lead">Cả hai vế đều sai: không nhuận.</p><p class="tay"><span class="te">a&#160;or&#160;b</span><span class="tv">→ False</span></p></div></div></div>
+</div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Chiếu sau khi học sinh đã tự làm. Đi từng bước bên phải, cho học sinh nói giá trị trước. 2000 chia hết cho 400 nên nhuận; 1900 thì không.</aside>
+</section>
+<section id="loi" class="content tight">
+<h2 class="in">Ba lỗi thường gặp</h2>
+<div class="row grow"><div class="col grow in d1"><div class="hrow"><div class="num dark"><p class="numt">1</p></div><h3 class="h3s">Viết = thay vì ==</h3></div>
+<div class="card bad"><div class="hrow"><div class="ic s48 coral"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M240.26,186.1,152.81,34.23h0a28.74,28.74,0,0,0-49.62,0L15.74,186.1a27.45,27.45,0,0,0,0,27.71A28.31,28.31,0,0,0,40.55,228h174.9a28.31,28.31,0,0,0,24.79-14.19A27.45,27.45,0,0,0,240.26,186.1Zm-20.8,15.7a4.46,4.46,0,0,1-4,2.2H40.55a4.46,4.46,0,0,1-4-2.2,3.56,3.56,0,0,1,0-3.73L124,46.2a4.77,4.77,0,0,1,8,0l87.44,151.87A3.56,3.56,0,0,1,219.46,201.8ZM116,136V104a12,12,0,0,1,24,0v32a12,12,0,0,1-24,0Zm28,40a16,16,0,1,1-16-16A16,16,0,0,1,144,176Z"></path></svg></span></div><p class="lead coral-t"><b>Sai</b></p></div><p class="mono-s"><b>if&#160;d&#160;=&#160;3:<br>&#160;&#160;&#160;&#160;print(d)</b></p><p class="mono-m coral-t">→ SyntaxError</p></div>
+<div class="card good"><div class="hrow"><div class="ic s48 green"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"></path></svg></span></div><p class="lead green-t"><b>Đúng</b></p></div><p class="mono-s"><b>if&#160;d&#160;==&#160;3:<br>&#160;&#160;&#160;&#160;print(d)</b></p><p class="mono-m green-t">→ chạy đúng</p></div></div><div class="col grow in d2"><div class="hrow"><div class="num dark"><p class="numt">2</p></div><h3 class="h3s">Thụt lề lệch</h3></div>
+<div class="card bad"><div class="hrow"><div class="ic s48 coral"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M240.26,186.1,152.81,34.23h0a28.74,28.74,0,0,0-49.62,0L15.74,186.1a27.45,27.45,0,0,0,0,27.71A28.31,28.31,0,0,0,40.55,228h174.9a28.31,28.31,0,0,0,24.79-14.19A27.45,27.45,0,0,0,240.26,186.1Zm-20.8,15.7a4.46,4.46,0,0,1-4,2.2H40.55a4.46,4.46,0,0,1-4-2.2,3.56,3.56,0,0,1,0-3.73L124,46.2a4.77,4.77,0,0,1,8,0l87.44,151.87A3.56,3.56,0,0,1,219.46,201.8ZM116,136V104a12,12,0,0,1,24,0v32a12,12,0,0,1-24,0Zm28,40a16,16,0,1,1-16-16A16,16,0,0,1,144,176Z"></path></svg></span></div><p class="lead coral-t"><b>Sai</b></p></div><p class="mono-s"><b>if&#160;d&#160;&gt;&#160;0:<br>&#160;&#160;&#160;&#160;print("A")<br>&#160;&#160;print("B")</b></p><p class="mono-m coral-t">→ IndentationError</p></div>
+<div class="card good"><div class="hrow"><div class="ic s48 green"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"></path></svg></span></div><p class="lead green-t"><b>Đúng</b></p></div><p class="mono-s"><b>if&#160;d&#160;&gt;&#160;0:<br>&#160;&#160;&#160;&#160;print("A")<br>&#160;&#160;&#160;&#160;print("B")</b></p><p class="mono-m green-t">→ chạy đúng</p></div></div><div class="col grow in d3"><div class="hrow"><div class="num dark"><p class="numt">3</p></div><h3 class="h3s">Xếp &gt;= 5 trước &gt;= 8</h3></div>
+<div class="card bad"><div class="hrow"><div class="ic s48 coral"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M240.26,186.1,152.81,34.23h0a28.74,28.74,0,0,0-49.62,0L15.74,186.1a27.45,27.45,0,0,0,0,27.71A28.31,28.31,0,0,0,40.55,228h174.9a28.31,28.31,0,0,0,24.79-14.19A27.45,27.45,0,0,0,240.26,186.1Zm-20.8,15.7a4.46,4.46,0,0,1-4,2.2H40.55a4.46,4.46,0,0,1-4-2.2,3.56,3.56,0,0,1,0-3.73L124,46.2a4.77,4.77,0,0,1,8,0l87.44,151.87A3.56,3.56,0,0,1,219.46,201.8ZM116,136V104a12,12,0,0,1,24,0v32a12,12,0,0,1-24,0Zm28,40a16,16,0,1,1-16-16A16,16,0,0,1,144,176Z"></path></svg></span></div><p class="lead coral-t"><b>Sai</b></p></div><p class="mono-s"><b>if&#160;diem&#160;&gt;=&#160;5:&#160;...<br>elif&#160;diem&#160;&gt;=&#160;8:&#160;...</b></p><p class="mono-m coral-t">→ 9 ra Trung bình</p></div>
+<div class="card good"><div class="hrow"><div class="ic s48 green"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"></path></svg></span></div><p class="lead green-t"><b>Đúng</b></p></div><p class="mono-s"><b>if&#160;diem&#160;&gt;=&#160;8:&#160;...<br>elif&#160;diem&#160;&gt;=&#160;5:&#160;...</b></p><p class="mono-m green-t">→ 9 ra Giỏi</p></div></div></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Lỗi 1 và 2 Python báo ngay khi chạy (SyntaxError, IndentationError). Lỗi 3 nguy hiểm hơn: chương trình vẫn chạy, chỉ ra kết quả sai. Khi chữa bài, chỉ lại slide này.</aside>
+</section>
+<section id="ve-nha" class="content ">
+<h2 class="in">Bài về nhà</h2>
+<div class="row grow"><div class="card grow in d1"><div class="hrow"><div class="ic s80"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M228,160a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,160ZM40,108H216a12,12,0,0,0,0-24H40a12,12,0,0,0,0,24Z"></path></svg></span></div><h3>Giải phương trình ax + b = 0</h3></div><p class="lead">Xét đủ các trường hợp, kể cả a = 0.</p><div class="runs r2"><p class="mono-m">a = 2, b = -6</p><p class="mono-m"><b>→ x = 3.0</b></p><p class="mono-m">a = 0, b = 5</p><p class="mono-m"><b>→ Vô nghiệm</b></p><p class="mono-m">a = 0, b = 0</p><p class="mono-m"><b>→ Vô số nghiệm</b></p></div></div><div class="card grow in d2"><div class="hrow"><div class="ic s80"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M240.26,186.1,152.81,34.23h0a28.74,28.74,0,0,0-49.62,0L15.74,186.1a27.45,27.45,0,0,0,0,27.71A28.31,28.31,0,0,0,40.55,228h174.9a28.31,28.31,0,0,0,24.79-14.19A27.45,27.45,0,0,0,240.26,186.1Zm-20.8,15.7a4.46,4.46,0,0,1-4,2.2H40.55a4.46,4.46,0,0,1-4-2.2,3.56,3.56,0,0,1,0-3.73L124,46.2a4.75,4.75,0,0,1,8,0l87.45,151.87A3.56,3.56,0,0,1,219.46,201.8Z"></path></svg></span></div><h3>Ba cạnh có tạo thành tam giác?</h3></div><p class="lead">Tổng hai cạnh bất kỳ phải lớn hơn cạnh còn lại.</p><div class="runs r2"><p class="mono-m">3, 4, 5</p><p class="mono-m"><b>→ Là tam giác</b></p><p class="mono-m">1, 2, 5</p><p class="mono-m"><b>→ Không phải tam giác</b></p></div></div></div>
+<div class="foot"><p class="ft">Buổi 2 · Rẽ nhánh if / elif / else</p><div class="pg"></div></div>
+<aside>Bài 1: a = 0 phải xét riêng vì không chia cho 0 được; trong đó lại tách b = 0 và b khác 0: đúng là if lồng nhau. Bài 2: nối với and.</aside>
+</section>
+<section id="ghi-nho" class="dark">
+<h2 class="light-h in">Ghi nhớ hôm nay</h2>
+<div class="row"><div class="dcard grow in d1"><p class="dnum">1</p><p class="mono-xl light">if dk:</p><p class="lead soft">Dấu hai chấm và thụt lề 4 dấu cách</p></div><div class="dcard grow in d2"><p class="dnum">2</p><p class="mono-xl light">elif</p><p class="lead soft">Xét từ trên xuống, nhánh đúng đầu tiên chạy</p></div><div class="dcard grow in d3"><p class="dnum">3</p><p class="mono-xl light">0 &lt;= d &lt;= 9</p><p class="lead soft">Kiểm tra dữ liệu bằng and / or / not</p></div></div>
+<div class="grow"></div>
+<div class="hrow in d4"><div class="ic s80 yellow"><span class="xi"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M230.14,25.86a20,20,0,0,0-19.57-5.11l-.22.07L18.44,79a20,20,0,0,0-3.06,37.25L99,157l40.71,83.65a19.81,19.81,0,0,0,18,11.38c.57,0,1.15,0,1.73-.07A19.82,19.82,0,0,0,177,237.56L235.18,45.65a1.42,1.42,0,0,0,.07-.22A20,20,0,0,0,230.14,25.86ZM156.91,221.07l-34.37-70.64,46-45.95a12,12,0,0,0-17-17l-46,46L34.93,99.09,210,46Z"></path></svg></span></div><p class="lead light"><b>Buổi sau:</b> vòng lặp <span class="hl">while</span> để đi qua <b>mọi</b> chữ số của n, dù n dài bao nhiêu.</p></div>
+<aside>Chốt ba điều cần nhớ. Nhắc bài về nhà. Buổi 3 bắt đầu bằng chữa bài về nhà, rồi hỏi: muốn tính tổng chữ số của số có 10 chữ số thì viết bao nhiêu dòng % 10?</aside>
+</section>
+</div>
+<div id="bar"></div><div id="notes"></div>
+<div id="help">← → chuyển slide · F toàn màn hình · N ghi chú</div>
+<script>
+const stage = document.getElementById('stage'), S = [...stage.children], bar = document.getElementById('bar'), notes = document.getElementById('notes');
+S.forEach((s, i) => { const p = s.querySelector('.pg'); if (p) p.textContent = i + 1; });
+let cur = 0;
+function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `scale(${k}) translate(-50%, -50%)`; }
+function frags(s) { return [...s.querySelectorAll('.fragment')]; }
+function show(i, fromEnd) {
+  cur = Math.max(0, Math.min(S.length - 1, i));
+  S.forEach((s, j) => s.classList.toggle('active', j === cur));
+  frags(S[cur]).forEach(f => f.classList.toggle('visible', !!fromEnd));
+  bar.style.width = (100 * (cur + 1) / S.length) + '%';
+  const a = S[cur].querySelector('aside');
+  notes.innerHTML = '<b>' + (cur + 1) + ' / ' + S.length + '</b> &nbsp; ' + (a ? a.innerHTML : '');
+  history.replaceState(null, '', '#' + (cur + 1));
+}
+function next() { const f = frags(S[cur]).find(f => !f.classList.contains('visible')); if (f) f.classList.add('visible'); else if (cur < S.length - 1) show(cur + 1); }
+function prev() { const v = frags(S[cur]).filter(f => f.classList.contains('visible')); if (v.length) v.pop().classList.remove('visible'); else if (cur > 0) show(cur - 1, true); }
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'Home') show(0); else if (e.key === 'End') show(S.length - 1);
+  else if (e.key === 'n' || e.key === 'N') notes.classList.toggle('on');
+  else if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+});
+addEventListener('click', e => { if (!notes.contains(e.target)) (e.clientX < innerWidth / 4 ? prev : next)(); });
+let tx = null; addEventListener('touchstart', e => tx = e.touches[0].clientX);
+addEventListener('touchend', e => { if (tx === null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) (d < 0 ? next : prev)(); tx = null; });
+addEventListener('resize', fit); fit();
+show((parseInt(location.hash.slice(1)) || 1) - 1);
+</script></body></html>
