@@ -1,0 +1,10 @@
+# Thư viện cài đặt, tự cài lại được
+_build/.venv/
+_build/node_modules/
+__pycache__/
+
+# Ảnh đề gốc có họ tên, mã sinh viên: không đưa lên repo công khai
+detracnghiem/anh/
+
+# Ảnh chụp màn hình lẻ
+Screenshot*.png
