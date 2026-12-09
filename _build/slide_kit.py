@@ -435,7 +435,10 @@ def ghi_muc_luc(goc):
     buoi = sorted((int(d.name.split("-")[1]), d.name, re.search(r"<title>(.*?)</title>", (d / "index.html").read_text()).group(1))
                   for d in goc.glob("buoi-*") if (d / "index.html").exists())
     chuyen = f'<meta http-equiv="refresh" content="0; url={buoi[0][1]}/">' if len(buoi) == 1 else ""
-    ds = "".join(f'<li><a href="{ten}/">{esc(tieu)}</a></li>' for _, ten, tieu in buoi)
+    ds = "".join(f'<li><a href="{ten}/">{esc(tieu)}</a>'
+                 + "".join(f'<a class="tn" href="{ten}/{tn.parent.name}/">Trắc nghiệm: {esc(re.search(r"<h1>(.*?)</h1>", tn.read_text()).group(1))}</a>'
+                           for tn in sorted((goc / ten).glob("trac-nghiem-*/index.html")))
+                 + "</li>" for _, ten, tieu in buoi)
     (goc / "index.html").write_text(f"""<!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{chuyen}<title>Python 10 buổi</title>
 <link rel="stylesheet" href="{FACES["be-vietnam-pro"]["href"]}">
@@ -443,7 +446,8 @@ def ghi_muc_luc(goc):
 main {{ padding: 48px; }} h1 {{ font-size: 40px; margin: 0 0 8px; }} p {{ color: #BFD8D5; margin: 0 0 28px; }}
 ul {{ list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }}
 a {{ display: block; background: #FFC83D; color: #0B3C49; font-weight: 700; font-size: 22px; text-decoration: none; padding: 16px 28px; border-radius: 14px; }}
-a:hover {{ background: #FFD86B; }}</style></head>
+a:hover {{ background: #FFD86B; }}
+li {{ display: flex; gap: 10px; flex-wrap: wrap; }} li a {{ flex: 1 1 100%; }} li a.tn {{ flex: 1 1 0; background: #1F7A7A; color: #F7F9F8; font-size: 18px; padding: 12px 22px; }} a.tn:hover {{ background: #2A8F8F; }}</style></head>
 <body><main><h1>Python 10 buổi</h1><p>Chọn buổi học để mở slide. Trong slide: ← → chuyển trang, F toàn màn hình, N ghi chú.</p><ul>{ds}</ul></main></body></html>
 """)
 

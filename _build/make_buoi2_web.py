@@ -276,6 +276,125 @@ S["thu-tu"] = content("thu-tu", "Thứ tự các nhánh quyết định kết qu
 <div class="callout in d4">{ic("Key", "s64 yellow")}<p class="lead light">{md("Với `>=`, xếp mức **cao nhất lên trước**: 600 >= 200 đúng ngay nên nhánh 500 không được xét.")}</p></div>''',
     "Đây là lỗi hay gặp nhất của buổi 2. Bài 3 xếp loại điểm sẽ gặp lại đúng lỗi này nếu xếp >= 5 trước >= 8.", "tight")
 
+
+# ---------- Vì sao cần elif; else if ở ngôn ngữ khác; toán tử 3 ngôi ----------
+def _gioi_han_thut_le():
+    """Số tầng thụt lề tối đa Python cho phép (thử dịch if lồng nhau sâu dần)."""
+    k = 1
+    while True:
+        src = "".join(" " * i + "if True:\n" for i in range(k)) + " " * k + "pass\n"
+        try:
+            compile(src, "<t>", "exec")
+        except IndentationError:
+            return k - 1
+        k += 1
+
+
+GIOI_HAN_TL = _gioi_han_thut_le()
+BAC_THANG = 't = 20\nif t < 15:\n    print("Lạnh")\nelse:\n    if t < 25:\n        print("Mát")\n    else:\n        print("Nóng")'
+PHANG = 't = 20\nif t < 15:\n    print("Lạnh")\nelif t < 25:\n    print("Mát")\nelse:\n    print("Nóng")'
+for t_ in (10, 20, 30):
+    assert chay(BAC_THANG.replace("t = 20", f"t = {t_}")) == chay(PHANG.replace("t = 20", f"t = {t_}")) == ("Lạnh" if t_ < 15 else "Mát" if t_ < 25 else "Nóng")
+_ba_cot = [("Warning", "coral", "Không có elif: lồng if vào else", code_khoi(BAC_THANG, "md")),
+           ("Check", "green", "Có elif: các nhánh thẳng hàng", code_khoi(PHANG, "md"))]
+S["elif-vi-sao"] = content("elif-vi-sao", "Vì sao Python phải có elif?", f'''<div class="row grow">{"".join(
+    f'<div class="col grow in d{i + 1}"><div class="hrow">{ic(n, "s48 " + m)}<p class="lead {m}-t"><b>{h}</b></p></div>{c}</div>' for i, (n, m, h, c) in enumerate(_ba_cot))}</div>
+<div class="callout in d3">{ic("Key", "s64 yellow")}<p class="lead light">{md(f"`elif` là `else` + `if` viết gộp: nghĩa **y hệt** bên trái, nhưng không phải thụt thêm. Thêm mỗi nhánh, bên trái lại sâu thêm một tầng; Python chỉ cho tối đa **{GIOI_HAN_TL} tầng**.")}</p></div>''',
+    f"Hai chương trình in giống nhau với mọi t (đã chạy thử t = 10, 20, 30). Dải màu cho thấy bên trái mỗi nhánh mới lại thụt sâu hơn. "
+    f"Giới hạn {GIOI_HAN_TL} tầng là Python báo thật: IndentationError: too many levels of indentation. "
+    "Bên trong, Python vẫn lưu elif thành if nằm trong else; vì vậy 1000 elif là 1000 tầng lồng nhau và một số trang chạy Python online báo RecursionError.", "tight")
+
+# Đo bằng đúng hai chương trình trong vi-du/so-sanh-if
+VD = HERE.parent / "vi-du" / "so-sanh-if"
+
+
+def _do(ten, n):
+    out = _sp.run([sys.executable, str(VD / ten)], input=f"{n}\n", capture_output=True, text=True, check=True).stdout
+    so = [l.split(":")[-1].strip() for l in out.strip().split("\n")]
+    return int(so[0]), int(so[1]), float(so[2].split()[0])
+
+
+_so_nhanh = (VD / "if_elif.py").read_text().count("kt(n >")
+assert _so_nhanh == (VD / "if_rieng_le.py").read_text().count("kt(n >")
+DO = [(ten, nh, n, *_do(f, n)) for ten, nh, f in [("elif", "if / elif", "if_elif.py"), ("if", "if riêng lẻ", "if_rieng_le.py")] for n in (1, 5000)]
+assert [d[3:5] for d in DO] == [(1, 1), (1, 1), (_so_nhanh, 1), (_so_nhanh, _so_nhanh)], DO
+_doan = {"elif": "if kt(n > 0):\n    khoi += 1\nelif kt(n > 1):\n    khoi += 1",
+         "if": "if kt(n > 0):\n    khoi += 1\nif kt(n > 1):\n    khoi += 1"}
+_hang_do = "".join(f'<div class="td lbl-c {"alt" if r % 2 else ""}"><p class="tcell"><b>{nh}</b></p></div>'
+                   + "".join(f'<div class="td {"alt" if r % 2 else ""}"><p class="tcell">{v}</p></div>' for v in [f"n = {n}", f"<b>{kt_}</b>", f"<b>{kh}</b>", f"{gi:.3f} giây".replace(".", ",")])
+                   for r, (_, nh, n, kt_, kh, gi) in enumerate(DO))
+S["elif-do"] = content("elif-do", f"Đo thử: {_so_nhanh} nhánh elif và {_so_nhanh} if riêng lẻ", f'''<div class="row">{"".join(
+    f'<div class="col tight grow in d{i + 1}"><p class="lead"><b>{t}</b></p>{code(_doan[k], "sm")}</div>' for i, (k, t) in enumerate([("elif", f"if_elif.py: if rồi {_so_nhanh - 1} elif"), ("if", f"if_rieng_le.py: {_so_nhanh} if riêng")]))}</div>
+<div class="tbl tsm in d3"><div class="th"><p class="tht">Cách viết</p></div>{"".join(f'<div class="th"><p class="tht">{h}</p></div>' for h in ["Nhập", "Điều kiện đã xét", "Khối đã chạy", "Chạy 10 000 lần"])}{_hang_do}</div>
+<div class="hrow in d4">{ic("Lightbulb", "s48 yellow")}<p class="lead">{md("`elif` gặp nhánh đúng là **dừng**. Các `if` riêng lẻ thì nhánh nào cũng **xét**, nhánh nào đúng cũng **chạy**: chậm hơn, và có thể ra kết quả khác.")}</p></div>''',
+    f"Số liệu là chạy thật hai file trong thư mục vi-du/so-sanh-if lúc dựng slide (thời gian thay đổi theo máy). Hàm kt đếm số lần một điều kiện được xét. "
+    f"Nhập 1: chỉ điều kiện đầu đúng, kết quả giống nhau nhưng bản if riêng vẫn xét đủ {_so_nhanh} điều kiện. "
+    f"Nhập 5000: mọi điều kiện đều đúng, bản if riêng chạy cả {_so_nhanh} khối. Cho học sinh tự chạy hai file này.", "tight")
+
+CPP_ELIF = 'int t = 20;\nif (t < 15) {\n    cout << "Lạnh";\n} else if (t < 25) {\n    cout << "Mát";\n} else {\n    cout << "Nóng";\n}'
+JS_ELIF = 'const t = 20;\nif (t < 15) {\n  console.log("Lạnh");\n} else if (t < 25) {\n  console.log("Mát");\n} else {\n  console.log("Nóng");\n}'
+BASH_ELIF = 't=20\nif [ $t -lt 15 ]; then echo Lạnh\nelif [ $t -lt 25 ]; then echo Mát\nelse echo Nóng\nfi'
+PERL_ELIF = 'my $t = 20;\nif ($t < 15) { print "Lạnh" }\nelsif ($t < 25) { print "Mát" }\nelse { print "Nóng" }'
+for t_ in (10, 20, 30):
+    _kv = "Lạnh" if t_ < 15 else "Mát" if t_ < 25 else "Nóng"
+    assert chay(PHANG.replace("t = 20", f"t = {t_}")) == _kv
+    assert chay_cpp(CPP_ELIF.replace("t = 20", f"t = {t_}"), 0) == _kv
+    assert chay_js(JS_ELIF.replace("t = 20", f"t = {t_}"), 0) == _kv
+    assert _sp.run(["bash", "-c", BASH_ELIF.replace("t=20", f"t={t_}")], capture_output=True, text=True, check=True).stdout.strip() == _kv
+    assert _sp.run(["perl", "-e", PERL_ELIF.replace("= 20", f"= {t_}")], capture_output=True, text=True, check=True).stdout.strip() == _kv
+TU_ELIF = [("elif", "Python, Bash"), ("else if", "C, C++, Java, JavaScript, C#, Pascal"), ("elsif", "Ruby, Perl"), ("elseif", "PHP")]
+S["else-if-nn"] = content("else-if-nn", "else if trong các ngôn ngữ khác", f'''<div class="row">{"".join(
+    f'<div class="col tight grow in d{i + 1}"><p class="lead"><b>{t}</b></p>{code(src, "sm")}</div>' for i, (t, src) in enumerate([("Python", PHANG), ("C++", CPP_ELIF), ("JavaScript", JS_ELIF)]))}</div>
+<div class="row in d4">{"".join(f'<div class="tile tw grow"><p class="small"><span class="mono-m"><b>{esc(k)}</b></span>&#160;&#160;{esc(nn)}</p></div>' for k, nn in TU_ELIF)}</div>
+<div class="hrow in d5">{ic("Key", "s48 yellow")}<p class="lead">{md("C++: `else if` chỉ là `else` + một lệnh `if`, không cần từ mới. Python: sau `else:` phải **xuống dòng, thụt lề**, nên cần từ riêng `elif`.")}</p></div>''',
+    "Python, C++, JavaScript, Bash, Perl đã được chạy thử với t = 10, 20, 30 và cho cùng kết quả (Lạnh, Mát, Nóng). PHP và Ruby không có trên máy dựng slide nên chưa chạy thử. "
+    "Ý chính: ngôn ngữ dùng { } thì else if tự nhiên có sẵn; Python dùng thụt lề nên cần một từ khóa riêng để các nhánh thẳng hàng. Bash cũng dùng elif.", "tight")
+
+N3 = 'n = 7\nif n % 2 == 0:\n    kq = "Chẵn"\nelse:\n    kq = "Lẻ"\nprint(kq)'
+N3_1 = 'n = 7\nkq = "Chẵn" if n % 2 == 0 else "Lẻ"\nprint(kq)'
+for n_ in (7, 10, -4, 0):
+    assert chay(N3.replace("n = 7", f"n = {n_}")) == chay(N3_1.replace("n = 7", f"n = {n_}")) == ("Chẵn" if n_ % 2 == 0 else "Lẻ")
+assert bien_dich('kq = "Chẵn" if True') == "SyntaxError"
+NGOI = [("1 ngôi", "-n", "1 toán hạng"), ("2 ngôi", "a + b", "2 toán hạng"), ("3 ngôi", "x if dk else y", "3 toán hạng")]
+assert eval("-n", {"n": 5}) == -5 and eval("a + b", {"a": 2, "b": 3}) == 5 and eval("x if dk else y", {"x": 1, "dk": False, "y": 2}) == 2
+_giai_phau = [("gt", '"Chẵn"', "giá trị khi đúng"), ("dk", "if n % 2 == 0", "điều kiện"), ("gs", 'else "Lẻ"', "giá trị khi sai")]
+S["ba-ngoi"] = content("ba-ngoi", "Toán tử 3 ngôi: if – else gọn trong một dòng", f'''<div class="row top">
+<div class="col tight grow in d1"><p class="lead"><b>if – else: 5 dòng</b></p>{code(N3, "sm")}</div>
+<div class="col tight grow in d2"><p class="lead"><b>Toán tử 3 ngôi: 1 dòng</b></p>{code(N3_1, "sm")}{screen(chay(N3_1), "sm", "CẢ HAI ĐỀU IN")}</div></div>
+<div class="gp in d3">{"".join(f'<div class="col tight gp-{k}"><p class="mono-xl">{esc(c)}</p><p class="small">{t}</p></div>' for k, c, t in _giai_phau)}</div>
+<div class="row in d4">{"".join(f'<div class="tile tw grow"><p class="small"><b>{a}</b>: {c}</p><p class="mono-m"><b>{esc(b)}</b></p></div>' for a, b, c in NGOI)}
+<div class="tile tw grow bad2"><p class="small"><b>Bắt buộc có else</b></p><p class="small">{md("Thiếu `else` → **SyntaxError**")}</p></div></div>''',
+    "Đọc to dòng 1: lấy Chẵn nếu n chia hết cho 2, không thì lấy Lẻ. Toán tử 3 ngôi dùng để chọn một trong hai giá trị. "
+    "Gọi là 3 ngôi vì nó cần 3 thành phần: giá trị khi đúng, điều kiện, giá trị khi sai (dấu - trước n cần 1, dấu + cần 2). "
+    "Chỉ dùng khi chọn giá trị đơn giản; có nhiều việc phải làm thì viết if – else đầy đủ. Đã chạy thử n = 7, 10, -4, 0: hai cách cho cùng kết quả.", "tight")
+
+CPP_3 = 'string kq = (n % 2 == 0) ? "Chẵn" : "Lẻ";\ncout << kq;'
+JS_3 = 'const kq = n % 2 === 0 ? "Chẵn" : "Lẻ";\nconsole.log(kq);'
+PY_3 = 'kq = "Chẵn" if n % 2 == 0 else "Lẻ"\nprint(kq)'
+PY_3L = 'kq = "Âm" if n < 0 else "Không" if n == 0 else "Dương"'
+CPP_3L = 'string kq = n < 0 ? "Âm" : n == 0 ? "Không" : "Dương";'
+for n_ in (7, 10, -4, 0):
+    assert chay(f"n = {n_}\n" + PY_3) == chay_cpp(CPP_3, n_) == chay_js(JS_3, n_) == ("Chẵn" if n_ % 2 == 0 else "Lẻ")
+    _kv = "Âm" if n_ < 0 else "Không" if n_ == 0 else "Dương"
+    assert chay(f"n = {n_}\n{PY_3L}\nprint(kq)") == chay_cpp(CPP_3L + "\ncout << kq;", n_) == _kv
+BANG_3 = [("Python", "a if dk else b", "giá trị → điều kiện → giá trị"),
+          ("C, C++, Java, JavaScript", "dk ? a : b", "điều kiện → giá trị → giá trị"),
+          ("Pascal", "Không có", "dùng if … then … else")]
+_b3 = ("".join(f'<div class="th"><p class="tht">{h}</p></div>' for h in ["Ngôn ngữ", "Cách viết", "Thứ tự đọc"])
+       + "".join(f'<div class="td {"alt" if r % 2 else ""} {"pyc" if r == 0 else ""}"><p class="tcell"><b>{nn}</b></p></div>'
+                 f'<div class="td {"alt" if r % 2 else ""} {"pyc" if r == 0 else ""}"><p class="{"mono-s" if r < 2 else "tcell"}"><b>{esc(c)}</b></p></div>'
+                 f'<div class="td {"alt" if r % 2 else ""} {"pyc" if r == 0 else ""}"><p class="tcell">{esc(t)}</p></div>' for r, (nn, c, t) in enumerate(BANG_3)))
+S["ba-ngoi-nn"] = content("ba-ngoi-nn", "Toán tử 3 ngôi trong các ngôn ngữ khác", f'''<div class="row grow">
+<div class="col w820">{"".join(f'<div class="col tight in d{i + 1}"><p class="lead"><b>{t}</b></p>{code(src, "sm")}</div>' for i, (t, src) in enumerate([("Python", PY_3), ("C++", CPP_3), ("JavaScript", JS_3)]))}</div>
+<div class="col grow"><div class="tbl t3n in d4">{_b3}</div>
+<div class="callout in d5">{ic("Lightbulb", "s64 yellow")}<p class="lead light">{md("Python cố ý đặt **giá trị lên trước** để đọc như câu nói: lấy Chẵn nếu n chẵn, không thì Lẻ.")}</p></div>
+<p class="small in d5">{md("Lồng nhiều mức thì khó đọc: khi đó dùng `if – elif – else`.")}</p></div>
+</div>''',
+    "Cả ba ngôn ngữ đã chạy thử với n = 7, 10, -4, 0. Ví dụ lồng một mức (nếu học sinh hỏi): Python " + PY_3L + " ; C++ " + CPP_3L + " Cả hai đã chạy thử, in Âm, Không, Dương đúng. "
+    "Dấu ? và : là cách viết của C từ những năm 1970, các ngôn ngữ sau học theo. Python thêm toán tử này năm 2006 (Python 2.5) và chọn cách viết bằng chữ if, else. "
+    "Pascal chuẩn không có toán tử 3 ngôi.", "tight")
+
+
 # ---------- Bài tập trên lớp ----------
 # so: (sao, nối tới đề, tên, mô tả, lời giải, [các lần chạy mẫu], gợi ý)
 BAI = {
@@ -418,6 +537,7 @@ S["loi"] = content("loi", "Ba lỗi thường gặp", '<div class="row grow">' +
 # (sau slide, id, câu hỏi, code hoặc "", [(lựa chọn, chú thích)], vị trí đúng, giải thích, ghi chú, đáp án đúng theo Python, cỡ chữ nhỏ)
 C2 = 'n = 3\nif n > 5:\n    print("A")\nprint("B")'
 C3 = 'n = 15\nif n > 10:\n    print("A")\nelif n > 5:\n    print("B")'
+C3N = 'diem = 4\nkq = "Đạt" if diem >= 5 else "Trượt"\nprint(kq)'
 C4 = 'diem = 9\nif diem >= 5:\n    print("Trung bình")\nelif diem >= 8:\n    print("Giỏi")'
 CCQ = [
     ("cu-phap-if", "ccq-1", "Dòng `if` nào viết **đúng** cú pháp?", "",
@@ -438,6 +558,10 @@ CCQ = [
      [("Giỏi", ""), ("Trung bình", ""), ("Cả hai", "")], 1,
      "9 >= 5 đúng ngay nhánh đầu nên in `Trung bình`. Nhánh `>= 8` không bao giờ được xét: phải xếp `>= 8` **lên trước**.",
      "Đúng lỗi ở slide trước, chỉ đổi sang điểm số. Bài 3 sắp làm phải tránh lỗi này.", chay(C4) == "Trung bình", True),
+    ("ba-ngoi-nn", "ccq-ba-ngoi", "Đoạn code dưới đây in ra gì?", C3N,
+     [("Đạt", ""), ("Trượt", ""), ("Báo lỗi", "")], 1,
+     "`4 >= 5` là `False` nên lấy giá trị **sau** `else`: `Trượt`.",
+     "Đọc to: lấy Đạt nếu diem >= 5, không thì lấy Trượt.", chay(C3N) == "Trượt", False),
     ("and-or-not", "ccq-5", "Với `d = 12`, biểu thức `d >= 0 or d <= 9` cho kết quả gì?", "",
      [("True", ""), ("False", "")], 0,
      "`or` chỉ cần **một** vế đúng: `12 >= 0` đúng nên cả biểu thức là `True`. Kiểm tra d là chữ số phải dùng `and`.",
@@ -549,7 +673,7 @@ S["ghi-nho"] = f'''<section id="ghi-nho" class="dark">
 
 # ---------- Ghép thứ tự slide ----------
 THU_TU = ["cover", "muc-tieu", "dich-den", "p-khoi-dong", "chua-bai", "doan-tf",
-          "p-if", "re-nhanh", "cu-phap-if", "thut-le", "khoi-quy-tac", "khoi-so-sanh", "khoi-danh-lua", "if-else", "bai-1-2", "elif", "thu-tu", "bai-3",
+          "p-if", "re-nhanh", "cu-phap-if", "thut-le", "khoi-quy-tac", "khoi-so-sanh", "khoi-danh-lua", "if-else", "bai-1-2", "elif", "elif-vi-sao", "elif-do", "else-if-nn", "thu-tu", "ba-ngoi", "ba-ngoi-nn", "bai-3",
           "p-ket-hop", "and-or-not", "if-long", "kiem-tra", "bai-4-5", "menu", "bai-6-7", "bai-8", "loi", "ve-nha", "ghi-nho"]
 S.update(LUYEN)
 assert set(THU_TU) == set(S), set(S) ^ set(THU_TU)
@@ -565,7 +689,7 @@ for k in THU_TU:
             SL[sid + "-dap-an"] = ccq_slide(i, sid, hoi, src, chon, dung, giai, ghi, nho_, True)
     for so in LG_SAU.get(k, []):
         SL[f"lg-{so}"] = lg_slide(so)
-assert sum(k.startswith("lg-") for k in SL) == 8 and sum(k.startswith("ccq-") for k in SL) == 10
+assert sum(k.startswith("lg-") for k in SL) == 8 and sum(k.startswith("ccq-") for k in SL) == 12
 
 CSS2 = """
 .w640 { width: 640px; } .w900 { width: 900px; }
@@ -614,6 +738,13 @@ CSS2 = """
 .w1000 { width: 1000px; flex-shrink: 0; } .w340 { width: 340px; flex-shrink: 0; gap: 16px; }
 .screen.sm { padding: 16px 24px 18px; gap: 4px; } .screen.sm .out { font-size: 24px; line-height: 1.35; }
 .ind.key { width: 40px; height: 28px; border-radius: 6px; flex-shrink: 0; }
+.tile.tw { padding: 16px 24px 18px; gap: 4px; }
+.gp { display: flex; flex-direction: row; gap: 28px; align-items: flex-start; }
+.gp .mono-xl { padding: 6px 18px; border-radius: 14px; }
+.gp-gt .mono-xl { background: #E3F2E9; color: #1E7A46; } .gp-dk .mono-xl { background: #FFF3CF; color: #0B3C49; } .gp-gs .mono-xl { background: #FBEDE5; color: #C2410C; }
+.tbl.t3n { grid-template-columns: 1fr 1fr 1.1fr; } .w820 { width: 820px; flex-shrink: 0; }
+.tbl { flex-shrink: 0; }
+.tbl.t3n .td { padding: 12px 24px; } .tbl.t3n .th { padding: 14px 24px; } .tbl.t3n .tcell { font-size: 24px; } .tbl.t3n .mono-s { font-size: 23px; }
 .tbl.tsm .td { padding: 10px 24px; } .tbl.tsm .th { padding: 14px 24px; } .tbl.tsm .tcell { font-size: 24px; }
 .qt { display: flex; flex-direction: row; gap: 24px; align-items: flex-start; background: #E5F0EE; border-radius: 20px; padding: 18px 28px; }
 .qtl { font-family: 'Roboto Mono', 'Courier New', monospace; font-size: 22px; color: #C2410C; font-weight: 700; }

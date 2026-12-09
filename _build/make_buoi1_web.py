@@ -437,17 +437,17 @@ S["ten-so-sanh"] = content("ten-so-sanh", "Đặt tên biến trong các ngôn n
     "Phần C++ và JavaScript đã chạy thử thật: diem và Diem là hai biến khác nhau (in 1 2); tên 2bai bị báo lỗi ở cả hai; JavaScript cho dùng $tien, Python thì không. "
     "soLuong là camelCase (chữ hoa ở đầu mỗi từ sau), SoLuong là PascalCase. Pascal không phân biệt hoa thường: diem, Diem, DIEM là một biến.", "tight")
 
-VI_SAO = [("Máy đọc code từ trái sang phải", "Gặp chữ số đầu tiên, máy hiểu đang đọc **một con số**. Nếu tên được bắt đầu bằng số thì `1e5` là tên hay số?",
+VI_SAO = [("Máy đọc code từ trái sang phải", "Gặp chữ số, máy hiểu đang đọc **một con số**. Cho tên bắt đầu bằng số thì `1e5` là tên hay số?",
            [("1e5", repr(1e5)), ("0x10", repr(0x10))]),
           ("Dấu - và dấu cách đã có việc khác", "`diem-toan` sẽ bị đọc thành phép trừ `diem - toan`.", [("diem-toan", "5   (diem = 8, toan = 3)")]),
           ("Từ khóa là từ dành riêng", "Nếu cho đặt `if = 5` thì dòng `if if > 3:` máy không biết đâu là lệnh, đâu là biến.", [("if = 5", "SyntaxError")]),
-          ("Hoa và thường là hai ký tự khác nhau", "Máy lưu mỗi ký tự bằng một con số khác nhau. Pascal chọn bỏ qua hoa thường; C, Java, Python thì phân biệt.",
+          ("Hoa và thường là hai ký tự khác nhau", "Mỗi ký tự được lưu bằng một số riêng. Pascal bỏ qua hoa thường; C, Java, Python thì không.",
            [('ord("d")', repr(ord("d"))), ('ord("D")', repr(ord("D")))])]
 assert eval("1e5") == 100000.0 and eval("0x10") == 16 and eval("diem-toan", {"diem": 8, "toan": 3}) == 5 and not ten_hop_le("if")
 S["ten-vi-sao"] = content("ten-vi-sao", "Vì sao lại có những quy tắc này?", f'''<div class="grid2">{"".join(
     f'<div class="card cs in d{i + 1}"><h3 class="h3s">{h}</h3><p class="lead">{md(t)}</p><div class="hrow nms">{"".join(f"<p class=\"vd-ts\"><b>{esc(e)}</b> → {esc(v)}</p>" for e, v in vd)}</div></div>'
     for i, (h, t, vd) in enumerate(VI_SAO))}</div>
-<div class="callout in d5">{ic("Users", "s64 yellow")}<p class="lead light">{md("Quy tắc bắt buộc là để **máy** đọc không nhầm. Quy ước như `snake_case` là để **người** đọc dễ: cả cộng đồng viết giống nhau thì đọc code của nhau nhanh hơn.")}</p></div>''',
+<div class="callout in d5">{ic("Users", "s64 yellow")}<p class="lead light">{md("Quy tắc bắt buộc giúp **máy** đọc không nhầm. Quy ước như `snake_case` giúp **người** đọc code của nhau dễ hơn.")}</p></div>''',
     "Ý chính: trình dịch đọc code thành từng mẩu (số, tên, phép toán, từ khóa). Quy tắc đặt tên giúp mỗi mẩu chỉ có một cách hiểu. "
     "Các giá trị trên slide là Python tính thật: 1e5 là 100000.0, 0x10 là 16 (số viết theo hệ 16), ord cho mã của ký tự.", "tight")
 
