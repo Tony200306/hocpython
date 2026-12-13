@@ -5,30 +5,10 @@ Buổi 1 chưa học if nên không câu nào dùng if.
 Đáp án của mọi câu "in ra gì" được tính bằng cách chạy code thật; các câu khái niệm được kiểm tra bằng compile/eval.
 Chạy: .venv/bin/python make_trac_nghiem_b1.py
 """
-import builtins
-import contextlib
-import io
-
-from trac_nghiem_kit import BoDe, chon_dung_duy_nhat, hop_le, ket_qua
+from trac_nghiem_kit import BoDe, chon_dung_duy_nhat, hop_le, ket_qua, man_hinh
 
 BD = BoDe(1, ["bien", "tong-hop"])
 DE, cau = BD.de, BD.cau
-
-
-def man_hinh(src, inputs=()):
-    """Như ket_qua nhưng giữ phần đã in trước khi gặp lỗi: 'A\\nTypeError'."""
-    feed, buf = iter(inputs), io.StringIO()
-    cu = builtins.input
-    builtins.input = lambda prompt="": next(feed)
-    try:
-        with contextlib.redirect_stdout(buf):
-            exec(compile(src, "<cau>", "exec"), {})
-        loi = ""
-    except Exception as e:  # noqa: BLE001
-        loi = type(e).__name__
-    finally:
-        builtins.input = cu
-    return "\n".join(x for x in [buf.getvalue().rstrip("\n"), loi] if x)
 
 
 # =================== ĐỀ 1: Python, biến và nhập xuất (15 câu) ===================

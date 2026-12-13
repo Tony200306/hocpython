@@ -437,7 +437,7 @@ def ghi_muc_luc(goc):
     chuyen = f'<meta http-equiv="refresh" content="0; url={buoi[0][1]}/">' if len(buoi) == 1 else ""
     ds = "".join(f'<li><a href="{ten}/">{esc(tieu)}</a>'
                  + "".join(f'<a class="tn" href="{ten}/{tn.parent.name}/">Trắc nghiệm: {esc(re.search(r"<h1>(.*?)</h1>", tn.read_text()).group(1))}</a>'
-                           for tn in sorted((goc / ten).glob("trac-nghiem-*/index.html")))
+                           for tn in sorted((goc / ten).glob("trac-nghiem-*/index.html"), key=lambda t: (not t.parent.name.startswith("trac-nghiem-on-"), t.parent.name)))
                  + "</li>" for _, ten, tieu in buoi)
     (goc / "index.html").write_text(f"""<!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{chuyen}<title>Python 10 buổi</title>

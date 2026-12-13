@@ -43,6 +43,22 @@ def hop_le(src):
 
 
 
+def man_hinh(src, inputs=()):
+    """Như ket_qua nhưng giữ phần đã in trước khi gặp lỗi: 'A\\nTypeError'."""
+    feed, buf = iter(inputs), io.StringIO()
+    cu = builtins.input
+    builtins.input = lambda prompt="": next(feed)
+    try:
+        with contextlib.redirect_stdout(buf):
+            exec(compile(src, "<cau>", "exec"), {})
+        loi = ""
+    except Exception as e:  # noqa: BLE001
+        loi = type(e).__name__
+    finally:
+        builtins.input = cu
+    return "\n".join(x for x in [buf.getvalue().rstrip("\n"), loi] if x)
+
+
 class BoDe:
     """Các đề của một buổi. bd.cau(ten_de, ...) thêm một câu; bd.xuat(trang) sinh các trang."""
 
@@ -50,8 +66,9 @@ class BoDe:
         self.buoi = buoi
         self.de = {k: [] for k in ten_cac_de}
 
-    def cau(self, de, hoi, chon, dung=None, code="", inputs=(), giai="", kt=None):
-        """Thêm một câu. Nếu có code và dung=None: đáp án là lựa chọn trùng với kết quả chạy code."""
+    def cau(self, de, hoi, chon, dung=None, code="", inputs=(), giai="", kt=None, mono=None):
+        """Thêm một câu. Nếu có code và dung=None: đáp án là lựa chọn trùng với kết quả chạy code.
+        mono: True/False ép mọi lựa chọn hiện (hoặc không) bằng font code; None thì tự đoán."""
         assert len(chon) == 4 and len(set(chon)) == 4, chon
         if dung is None:
             kq = ket_qua(code, inputs)
@@ -60,7 +77,7 @@ class BoDe:
             dung = khop[0]
         if kt is not None:
             assert kt(), hoi
-        self.de[de].append({"hoi": hoi, "code": code, "inputs": list(inputs), "chon": list(chon), "dung": dung, "giai": giai})
+        self.de[de].append({"hoi": hoi, "code": code, "inputs": list(inputs), "chon": list(chon), "dung": dung, "giai": giai, "mono": mono})
 
     def xao(self):
         """Xáo vị trí đáp án (cố định theo seed) cho đều A, B, C, D."""
@@ -112,7 +129,7 @@ def md(t):
 def html_cau(q):
     return {"hoi": md(q["hoi"]), "code": "<br>".join(hl(l) for l in q["code"].split("\n")) if q["code"] else "",
             "go": " rồi ".join(q["inputs"]), "chon": ["<br>".join(esc(l) for l in c.split("\n")) for c in q["chon"]],
-            "mono": [not c.startswith(("Không in", "In ra")) and "báo" not in c and (bool(q["code"]) or any(ch in c for ch in "=<>%\"")) for c in q["chon"]], "dung": q["dung"], "giai": md(q["giai"])}
+            "mono": [q["mono"] if q.get("mono") is not None else not c.startswith(("Không in", "In ra")) and "báo" not in c and (bool(q["code"]) or any(ch in c for ch in "=<>%\"")) for c in q["chon"]], "dung": q["dung"], "giai": md(q["giai"])}
 
 
 

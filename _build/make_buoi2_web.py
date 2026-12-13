@@ -469,6 +469,162 @@ LUYEN = {
     "bai-8": luyen("bai-8", "Bài 8: thử thách", 8, [8], "Ai xong sớm thử thêm: 2000 nhuận, 1900 không nhuận, 2023 không nhuận."),
 }
 
+# ---------- Phạm vi của biến ----------
+import builtins as _bi  # noqa: E402
+import contextlib as _cl  # noqa: E402
+import io as _io  # noqa: E402
+
+
+def chay_loi(src, inputs=()):
+    """Như chay() nhưng không dừng khi lỗi: trả về (màn hình, dòng lỗi 'NameError: ...' hoặc '')."""
+    feed, buf = iter(inputs), _io.StringIO()
+
+    def go(prompt=""):
+        v = next(feed)
+        buf.write(f"{prompt}{v}\n")
+        return v
+
+    cu, _bi.input = _bi.input, go
+    try:
+        with _cl.redirect_stdout(buf):
+            exec(compile(src, "<slide>", "exec"), {})
+        loi = ""
+    except Exception as e:  # noqa: BLE001
+        loi = f"{type(e).__name__}: {e}"
+    finally:
+        _bi.input = cu
+    return buf.getvalue().rstrip("\n"), loi
+
+
+def screen_loi(src, inputs, cls="", nhan="MÀN HÌNH"):
+    out, loi = chay_loi(src, inputs)
+    dong = [esc(l).replace(" ", "&#160;") for l in out.split("\n") if l] + ([f'<span class="err">{esc(loi)}</span>'] if loi else [])
+    return f'<div class="screen {cls}"><p class="lbl">{nhan}</p><p class="out">{"<br>".join(dong)}</p></div>'
+
+
+def bien_dich_cpp(src):
+    """Biên dịch một file C++ hoàn chỉnh; trả về (dịch được?, dòng 'error: ...' đầu tiên hoặc màn hình)."""
+    with _tf.TemporaryDirectory() as d:
+        f = Path(d) / "a.cpp"
+        f.write_text(src)
+        r = _sp.run(["g++", "-o", str(Path(d) / "a"), str(f)], capture_output=True, text=True)
+        if r.returncode:
+            return False, next(l[l.index("error:"):] for l in r.stderr.split("\n") if "error:" in l)
+        return True, _sp.run([str(Path(d) / "a")], capture_output=True, text=True).stdout.strip()
+
+
+def chay_js_loi(src):
+    r = _sp.run(["node", "-e", src], capture_output=True, text=True)
+    if r.returncode:
+        return next(l for l in r.stderr.split("\n") if "Error" in l).strip()
+    return r.stdout.strip()
+
+
+PV = 'diem = int(input("Điểm: "))\nif diem >= 5:\n    kq = "Đạt"\nprint("Kết quả:", kq)'
+assert chay_loi(PV, ["7"]) == ("Điểm: 7\nKết quả: Đạt", "")
+assert chay_loi(PV, ["3"]) == ("Điểm: 3", "NameError: name 'kq' is not defined")
+S["pham-vi"] = content("pham-vi", "Phạm vi của biến trong khối if", f'''<p class="lead in d1">{md("**Phạm vi** (scope) của một biến là vùng code dùng được biến đó. Biến `kq` dưới đây được tạo **bên trong** khối `if`, rồi dùng **sau** khối.")}</p>
+<div class="row grow">
+<div class="col w1000">{code_khoi(PV, "md in d1")}<div class="col tight in d2">{screen_loi(PV, ["7"], "sm", "NHẬP 7")}{screen_loi(PV, ["3"], "sm", "NHẬP 3")}</div></div>
+<div class="col grow">
+<div class="card good2 in d3"><div class="hrow">{ic("Check", "s64 green")}<h3 class="h3s green-t">if không tạo phạm vi riêng</h3></div><p class="lead">{md("Nhập 7: dòng `kq = \"Đạt\"` đã chạy, nên sau khối `if` vẫn dùng được `kq`.")}</p></div>
+<div class="card bad2 in d4"><div class="hrow">{ic("Warning", "s64 coral")}<h3 class="h3s coral-t">Biến chỉ có khi dòng gán đã chạy</h3></div><p class="lead">{md("Nhập 3: nhánh bị bỏ qua, hộp `kq` **chưa từng được tạo**, nên dòng cuối báo **NameError**.")}</p></div>
+</div></div>''',
+    "Phạm vi trả lời câu hỏi: ở dòng này, tên biến này có dùng được không. Trong Python, khối if (sau này cả while, for) không tạo phạm vi mới: biến tạo trong khối vẫn là biến của cả chương trình. "
+    "Nhưng Python tạo biến lúc dòng gán CHẠY, không phải lúc được viết ra. Hỏi lớp trước khi chiếu màn hình bên phải: nhập 3 thì sao? "
+    "Lỗi này không lộ ra khi thử với điểm đậu, nên phải thử cả trường hợp nhánh không chạy.", "tight")
+
+PV_TRUOC = 'diem = int(input("Điểm: "))\nkq = "Trượt"\nif diem >= 5:\n    kq = "Đạt"\nprint("Kết quả:", kq)'
+PV_ELSE = 'diem = int(input("Điểm: "))\nif diem >= 5:\n    kq = "Đạt"\nelse:\n    kq = "Trượt"\nprint("Kết quả:", kq)'
+PV_3N = 'diem = int(input("Điểm: "))\nkq = "Đạt" if diem >= 5 else "Trượt"\nprint("Kết quả:", kq)'
+for _src in (PV_TRUOC, PV_ELSE, PV_3N):
+    for _d in range(11):
+        assert chay_loi(_src, [str(_d)]) == (f"Điểm: {_d}\nKết quả: {'Đạt' if _d >= 5 else 'Trượt'}", "")
+PV_ELIF = 'if diem >= 8:\n    xl = "Giỏi"\nelif diem >= 5:\n    xl = "Đạt"\nprint(xl)'
+assert chay_loi("diem = 3\n" + PV_ELIF)[1] == "NameError: name 'xl' is not defined"
+_cach = [("1", "Gán trước if", PV_TRUOC, "Không nhánh nào chạy thì `kq` vẫn giữ giá trị gán sẵn."),
+         ("2", "Thêm else", PV_ELSE, "`if – else` luôn chạy đúng một nhánh, nên `kq` luôn được tạo."),
+         ("3", "Toán tử 3 ngôi", PV_3N, "Một dòng gán, luôn có giá trị vì bắt buộc có `else`.")]
+S["pham-vi-sua"] = content("pham-vi-sua", "Cách an toàn: đường nào cũng phải gán biến", f'''<p class="lead in d1">{md("Cả ba cách, nhập 3 đều in `Kết quả: Trượt`, nhập 7 in `Kết quả: Đạt`, không còn NameError.")}</p>
+<div class="row grow top">{"".join(
+    f'<div class="col pvx in d{i + 1}"><div class="hrow">{num(n)}<p class="lead"><b>{h}</b></p></div>{code(src, "xs")}<p class="small">{md(g)}</p></div>'
+    for i, (n, h, src, g) in enumerate(_cach))}</div>
+<div class="callout in d4">{ic("Warning", "s64 yellow")}<p class="lead light">{md("Có `elif` mà **không có** `else` thì vẫn còn đường không gán. Luôn tự hỏi: **nếu không nhánh nào đúng thì biến có giá trị chưa?**")}</p></div>''',
+    "Ba cách đã chạy thử với điểm từ 0 đến 10, cách nào cũng in đúng Đạt hoặc Trượt, không báo lỗi. "
+    "Ví dụ cho callout: chuỗi if diem >= 8 / elif diem >= 5 gán xl ở hai nhánh, không có else; với diem = 3 thì print(xl) báo NameError (đã chạy thử). "
+    "Cách 1 hay dùng nhất khi có giá trị mặc định rõ ràng, ví dụ phí giao hàng 30 nghìn, đủ điều kiện mới miễn phí.", "tight")
+
+CPP_PV = '#include <iostream>\nusing namespace std;\nint main() {\n    int n = 7;\n    if (n > 0) {\n        int kq = 1;\n    }\n    cout << kq;\n}'
+_cpp_ok, _cpp_loi = bien_dich_cpp(CPP_PV)
+assert not _cpp_ok and "was not declared in this scope" in _cpp_loi, _cpp_loi
+assert bien_dich_cpp(CPP_PV.replace("    if (n > 0) {\n        int kq = 1;\n    }", "    int kq = 0;\n    if (n > 0) {\n        kq = 1;\n    }")) == (True, "1")
+JS_LET = 'const n = 7;\nif (n > 0) {\n  let kq = 1;\n}\nconsole.log(kq);'
+JS_VAR = 'const n = -7;\nif (n > 0) {\n  var kq = 1;\n}\nconsole.log(kq);'
+_js_let = chay_js_loi(JS_LET)
+assert _js_let == "ReferenceError: kq is not defined", _js_let
+assert chay_js_loi(JS_VAR) == "undefined" and chay_js_loi(JS_VAR.replace("-7", "7")) == "1"
+PY_PV = 'n = 7\nif n > 0:\n    kq = 1\nprint(kq)'
+assert chay_loi(PY_PV) == ("1", "") and chay_loi(PY_PV.replace("7", "-7"))[1].startswith("NameError")
+# Trong Python chỉ hàm mới tạo phạm vi riêng
+assert chay_loi("def f():\n    x = 1\nf()\nprint(x)")[1] == "NameError: name 'x' is not defined"
+_than_cpp = "\n".join(l[4:] for l in CPP_PV.split("\n")[4:8])
+_pv_nn = [("Python", PY_PV, chay_loi(PY_PV)[0], ""), ("C++ (trong main)", _than_cpp, "", _cpp_loi), ("JavaScript với let", JS_LET.split("\n", 1)[1], "", _js_let)]
+BANG_PV = [("Python", "Không", "Được, nếu dòng gán đã chạy"),
+           ("C, C++", "Có", "Lỗi ngay khi biên dịch"),
+           ("JavaScript let, const", "Có", "ReferenceError khi chạy"),
+           ("JavaScript var", "Không", "Được (undefined nếu nhánh không chạy)")]
+_bpv = ("".join(f'<div class="th"><p class="tht">{h}</p></div>' for h in ["Ngôn ngữ", "Phạm vi khối?", "Dùng biến sau khối if"])
+        + "".join(f'<div class="td {"alt" if r % 2 else ""} {"pyc" if r == 0 else ""}"><p class="tcell"><b>{a}</b></p></div>'
+                  f'<div class="td {"alt" if r % 2 else ""} {"pyc" if r == 0 else ""}"><p class="tcell">{b}</p></div>'
+                  f'<div class="td {"alt" if r % 2 else ""} {"pyc" if r == 0 else ""}"><p class="tcell">{c}</p></div>' for r, (a, b, c) in enumerate(BANG_PV)))
+S["pham-vi-nn"] = content("pham-vi-nn", "Phạm vi khối lệnh trong các ngôn ngữ khác", f'''<div class="row top">{"".join(
+    f'<div class="col tight pvx in d{i + 1}"><p class="lead"><b>{t}</b></p>{code(src, "xs")}'
+    f'<div class="screen sm xs"><p class="lbl">{"MÀN HÌNH" if not loi else "BÁO LỖI"}</p><p class="out">{esc(o) if not loi else f"<span class=\"err\">{esc(loi)}</span>"}</p></div></div>'
+    for i, (t, src, o, loi) in enumerate(_pv_nn))}</div>
+<div class="row grow top"><div class="tbl t3n pvt grow in d4">{_bpv}</div>
+<div class="callout w480 in d5">{ic("Lightbulb", "s64 yellow")}<p class="lead light">{md("Trong Python, chỉ **hàm** mới tạo phạm vi riêng. Các em sẽ gặp lại ở buổi học về hàm.")}</p></div>
+</div>''',
+    "Cả ba đã chạy thật với n = 7. C++: g++ báo " + _cpp_loi + ". Muốn dùng kq sau khối thì phải khai báo int kq = 0; trước if (đã thử, in 1). "
+    "JavaScript với let báo " + _js_let + "; với var thì dùng được, và khi nhánh không chạy thì in undefined (đã thử n = -7). "
+    "Ý chính: C++ chặn lỗi từ lúc biên dịch; Python cho dùng nhưng lỗi chỉ lộ ra khi chạy đúng trường hợp nhánh bị bỏ qua. "
+    "Ví dụ cho callout: def f(): x = 1, gọi f() rồi print(x) báo NameError: x chỉ sống bên trong hàm.", "tight")
+
+# Bài tập: hai chương trình có lỗi phạm vi để tìm và sửa, một bài tự viết bằng cách gán trước
+PV_A = 'n = int(input("n = "))\nif n % 2 == 0:\n    loai = "chẵn"\nprint(n, "là số", loai)'
+PV_B = 'diem = float(input("Điểm: "))\nif diem >= 8:\n    xl = "Giỏi"\nelif diem >= 5:\n    xl = "Đạt"\nprint("Xếp loại:", xl)'
+PV_A_SUA = 'n = int(input("n = "))\nif n % 2 == 0:\n    loai = "chẵn"\nelse:\n    loai = "lẻ"\nprint(n, "là số", loai)'
+PV_B_SUA = 'diem = float(input("Điểm: "))\nif diem >= 8:\n    xl = "Giỏi"\nelif diem >= 5:\n    xl = "Đạt"\nelse:\n    xl = "Chưa đạt"\nprint("Xếp loại:", xl)'
+PV_C = 'tong = int(input("Tổng tiền: "))\nphi = 30\nif tong >= 300:\n    phi = 0\nprint("Phí giao:", phi)'
+assert chay_loi(PV_A, ["10"])[1] == "" and chay_loi(PV_A, ["7"])[1] == "NameError: name 'loai' is not defined"
+assert chay_loi(PV_B, ["9"])[1] == "" and chay_loi(PV_B, ["4"])[1] == "NameError: name 'xl' is not defined"
+for _n in range(-6, 7):
+    assert chay_loi(PV_A_SUA, [str(_n)]) == (f"n = {_n}\n{_n} là số {'chẵn' if _n % 2 == 0 else 'lẻ'}", "")
+for _d in [0, 4.5, 5, 7.9, 8, 10]:
+    assert chay_loi(PV_B_SUA, [str(_d)]) == (f"Điểm: {_d}\nXếp loại: {'Giỏi' if _d >= 8 else 'Đạt' if _d >= 5 else 'Chưa đạt'}", "")
+for _t in [0, 299, 300, 450]:
+    assert chay_loi(PV_C, [str(_t)]) == (f"Tổng tiền: {_t}\nPhí giao: {0 if _t >= 300 else 30}", "")
+assert "else" not in PV_C
+_bai_pv = [("A", "Chẵn hay lẻ?", 1, "Gõ 10 chạy đúng, gõ 7 thì lỗi. Vì sao? Sửa cho đúng với mọi n.", PV_A, ["7"]),
+           ("B", "Xếp loại", 2, "Gõ 4 thì lỗi. Sửa để điểm dưới 5 in `Chưa đạt`.", PV_B, ["4"]),
+           ("C", "Phí giao hàng", 2, "Nhập tổng tiền (nghìn đồng). Phí giao 30, đơn từ 300 được miễn phí. Chỉ dùng **một** `if`, **không** `else`.", "", ["450"])]
+S["bai-pham-vi"] = (f'<section id="bai-pham-vi" class="content tight luyen">\n<p class="eyebrow ex-eb in">LUYỆN TẬP · KHOẢNG 10 PHÚT</p>\n'
+                    f'<h2 class="in d1">Bài tập phạm vi biến: tìm lỗi, sửa lỗi</h2>\n<div class="row grow">' + "".join(
+    f'<div class="card ex pvx in d{i + 2}"><div class="hrow">{num(k)}<h3>{t}</h3>{meta(sao, False)}</div>'
+    f'<p class="lead">{md(mt)}</p>{code(src, "sm") if src else ""}<div class="grow"></div>'
+    f'{screen_loi(src or PV_C, vao, "white sm", "MÀN HÌNH KHI GÕ " + vao[0] if src else "MÀN HÌNH MẪU")}</div>'
+    for i, (k, t, sao, mt, src, vao) in enumerate(_bai_pv)) +
+    f'</div>\n{FOOT}\n<aside>{esc("Bài A, B: cho học sinh chạy thử trước để tự thấy lỗi, rồi mới sửa. Bài C: gán phi = 30 trước if, đủ điều kiện mới đổi thành 0. Lời giải ở slide sau.")}</aside>\n</section>\n')
+
+_giai_pv = [("A", PV_A_SUA, [["7"], ["10"]], "Thêm `else` để nhánh nào cũng gán `loai`."),
+            ("B", PV_B_SUA, [["4"], ["9"]], "Thêm `else` cho trường hợp không nhánh nào đúng."),
+            ("C", PV_C, [["450"], ["120"]], "Gán giá trị mặc định trước `if`, đủ điều kiện mới đổi.")]
+S["giai-pham-vi"] = (f'<section id="giai-pham-vi" class="content tight loigiai">\n<p class="eyebrow lg-eb in">LỜI GIẢI · BÀI TẬP PHẠM VI BIẾN</p>\n'
+                     f'<h2 class="in d1">Lời giải: nhánh nào cũng phải gán biến</h2>\n<div class="row grow top">' + "".join(
+    f'<div class="col pvx in d{i + 1}"><div class="hrow">{num(k)}<p class="lead">{md(g)}</p></div>{code(src, "sm")}'
+    f'<div class="row">{"".join(screen_loi(src, v, "sm grow", "GÕ " + v[0]) for v in runs)}</div></div>'
+    for i, (k, src, runs, g) in enumerate(_giai_pv)) +
+    f'</div>\n{FOOT}\n<aside>{esc("Cả ba lời giải đã chạy thử: A với n từ -6 đến 6, B với điểm 0, 4.5, 5, 7.9, 8, 10, C với 0, 299, 300, 450. Bài A cũng có thể gán loai = \"lẻ\" trước if. Bài B cũng có thể gán xl = \"Chưa đạt\" trước if.")}</aside>\n</section>\n')
+
 # ---------- Phần 3: điều kiện ghép, if lồng, kiểm tra dữ liệu ----------
 S["p-ket-hop"] = divider("p-ket-hop", 3, "Ghép điều kiện, kiểm tra dữ liệu", "Phút 65–110 · and, or, not, if lồng nhau, menu · bài 4–8",
                          "Phần nối thẳng tới đề cuối khóa: kiểm tra d, n và menu chọn chức năng.")
@@ -537,6 +693,7 @@ S["loi"] = content("loi", "Ba lỗi thường gặp", '<div class="row grow">' +
 # (sau slide, id, câu hỏi, code hoặc "", [(lựa chọn, chú thích)], vị trí đúng, giải thích, ghi chú, đáp án đúng theo Python, cỡ chữ nhỏ)
 C2 = 'n = 3\nif n > 5:\n    print("A")\nprint("B")'
 C3 = 'n = 15\nif n > 10:\n    print("A")\nelif n > 5:\n    print("B")'
+CPV = 'n = -2\nif n > 5:\n    x = "Lớn"\nelif n > 0:\n    x = "Nhỏ"\nprint(x)'
 C3N = 'diem = 4\nkq = "Đạt" if diem >= 5 else "Trượt"\nprint(kq)'
 C4 = 'diem = 9\nif diem >= 5:\n    print("Trung bình")\nelif diem >= 8:\n    print("Giỏi")'
 CCQ = [
@@ -562,6 +719,11 @@ CCQ = [
      [("Đạt", ""), ("Trượt", ""), ("Báo lỗi", "")], 1,
      "`4 >= 5` là `False` nên lấy giá trị **sau** `else`: `Trượt`.",
      "Đọc to: lấy Đạt nếu diem >= 5, không thì lấy Trượt.", chay(C3N) == "Trượt", False),
+    ("pham-vi-sua", "ccq-pham-vi", "Với `n = -2`, đoạn code dưới đây in ra gì?", CPV,
+     [("Lớn", ""), ("Nhỏ", ""), ("NameError", "")], 2,
+     "`-2 > 5` và `-2 > 0` đều sai, không có `else`, nên dòng gán `x` **không chạy**. Hộp `x` chưa có: **NameError**.",
+     "Đúng bẫy ở callout slide trước. Hỏi tiếp: sửa thế nào? (thêm else, hoặc gán x trước if).",
+     chay_loi(CPV) == ("", "NameError: name 'x' is not defined"), True),
     ("and-or-not", "ccq-5", "Với `d = 12`, biểu thức `d >= 0 or d <= 9` cho kết quả gì?", "",
      [("True", ""), ("False", "")], 0,
      "`or` chỉ cần **một** vế đúng: `12 >= 0` đúng nên cả biểu thức là `True`. Kiểm tra d là chữ số phải dùng `and`.",
@@ -673,7 +835,7 @@ S["ghi-nho"] = f'''<section id="ghi-nho" class="dark">
 
 # ---------- Ghép thứ tự slide ----------
 THU_TU = ["cover", "muc-tieu", "dich-den", "p-khoi-dong", "chua-bai", "doan-tf",
-          "p-if", "re-nhanh", "cu-phap-if", "thut-le", "khoi-quy-tac", "khoi-so-sanh", "khoi-danh-lua", "if-else", "bai-1-2", "elif", "elif-vi-sao", "elif-do", "else-if-nn", "thu-tu", "ba-ngoi", "ba-ngoi-nn", "bai-3",
+          "p-if", "re-nhanh", "cu-phap-if", "thut-le", "khoi-quy-tac", "khoi-so-sanh", "khoi-danh-lua", "if-else", "bai-1-2", "elif", "elif-vi-sao", "elif-do", "else-if-nn", "thu-tu", "ba-ngoi", "ba-ngoi-nn", "bai-3", "pham-vi", "pham-vi-sua", "pham-vi-nn", "bai-pham-vi", "giai-pham-vi",
           "p-ket-hop", "and-or-not", "if-long", "kiem-tra", "bai-4-5", "menu", "bai-6-7", "bai-8", "loi", "ve-nha", "ghi-nho"]
 S.update(LUYEN)
 assert set(THU_TU) == set(S), set(S) ^ set(THU_TU)
@@ -689,7 +851,7 @@ for k in THU_TU:
             SL[sid + "-dap-an"] = ccq_slide(i, sid, hoi, src, chon, dung, giai, ghi, nho_, True)
     for so in LG_SAU.get(k, []):
         SL[f"lg-{so}"] = lg_slide(so)
-assert sum(k.startswith("lg-") for k in SL) == 8 and sum(k.startswith("ccq-") for k in SL) == 12
+assert sum(k.startswith("lg-") for k in SL) == 8 and sum(k.startswith("ccq-") for k in SL) == 14
 
 CSS2 = """
 .w640 { width: 640px; } .w900 { width: 900px; }
@@ -753,6 +915,12 @@ CSS2 = """
 .ccq.cc .opt { padding-right: 170px; }
 .tbl.t4 .td { padding: 30px 28px; }
 .tbl.t4 .mono-m { font-size: 34px; }
+.pvx { flex: 1 1 0; min-width: 0; }
+.screen.xs .out { font-size: 20px; }
+.tbl.pvt { grid-template-columns: 1.3fr 0.8fr 1.7fr; } .tbl.pvt .td { padding: 8px 24px; } .tbl.pvt .th { padding: 10px 24px; } .tbl.pvt .tcell { font-size: 23px; }
+.code.xs .src { font-size: 21px; line-height: 1.45; } .w480 { width: 480px; flex-shrink: 0; }
+.luyen .card.pvx { gap: 12px; padding: 24px 30px 28px; }
+.luyen .card.pvx .screen .out { font-size: 22px; }
 """
 
 # ---------- Ghi ra ----------
@@ -762,7 +930,7 @@ deck = {
     "title": "Buổi 2: Rẽ nhánh if / elif / else", "cover": "cover", "order": list(SL),
     "sections": {"s1": {"description": "Mở đầu: mục tiêu, lịch buổi học, chương trình cuối khóa biết chọn", "start": "cover"},
                  "s2": {"description": "Khởi động: chữa bài về nhà buổi 1, đoán True / False", "start": "p-khoi-dong"},
-                 "s3": {"description": "if, else, elif: cú pháp, thụt lề, thứ tự nhánh, bài 1–3", "start": "p-if"},
+                 "s3": {"description": "if, else, elif: cú pháp, thụt lề, thứ tự nhánh, phạm vi biến, bài 1–3", "start": "p-if"},
                  "s4": {"description": "Ghép điều kiện, if lồng nhau, kiểm tra dữ liệu, menu, bài 4–8", "start": "p-ket-hop"},
                  "s5": {"description": "Tổng kết: lỗi thường gặp, bài về nhà, ghi nhớ", "start": "loi"}},
     "faces": FACES, "designSystems": [],

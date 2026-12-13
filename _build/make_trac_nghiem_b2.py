@@ -1,5 +1,6 @@
-"""Sinh hai trang trắc nghiệm buổi 2, mỗi đề một trang riêng:
-  web/buoi-2/trac-nghiem-if/        15 câu: if, else, elif, khối lệnh, thứ tự nhánh, toán tử 3 ngôi
+"""Sinh ba trang trắc nghiệm buổi 2, mỗi đề một trang riêng:
+  web/buoi-2/trac-nghiem-on-buoi-1/ 15 câu: ôn buổi 1 đầu giờ, không dùng if
+  web/buoi-2/trac-nghiem-if/        20 câu: if, else, elif, khối lệnh, thứ tự nhánh, toán tử 3 ngôi, phạm vi biến
   web/buoi-2/trac-nghiem-tong-hop/  50 câu: tổng hợp rẽ nhánh kết hợp kiến thức buổi 1
 Đáp án của mọi câu "in ra gì" được tính bằng cách chạy code thật; các câu khái niệm được kiểm tra bằng compile/eval.
 Chạy: .venv/bin/python make_trac_nghiem_b2.py
@@ -7,12 +8,14 @@ Chạy: .venv/bin/python make_trac_nghiem_b2.py
 import contextlib
 import io
 
-from trac_nghiem_kit import BoDe, chon_dung_duy_nhat, hop_le, ket_qua
+from pathlib import Path
 
-BD = BoDe(2, ["if", "tong-hop"])
+from trac_nghiem_kit import BoDe, chon_dung_duy_nhat, hop_le, ket_qua, man_hinh
+
+BD = BoDe(2, ["on-buoi-1", "if", "tong-hop"])
 DE, cau = BD.de, BD.cau
 
-# =================== ĐỀ GIỮA BUỔI: 15 câu ===================
+# =================== ĐỀ GIỮA BUỔI: 20 câu ===================
 G = "if"
 cau(G, "Thành phần nào xác định các câu lệnh thuộc cùng khối lệnh sau `if`?",
     ["Mức thụt lề", "Cặp dấu ngoặc nhọn { }", "Dấu chấm phẩy ;", "Cặp dấu ngoặc tròn ( )"], 0,
@@ -96,6 +99,54 @@ cau(G, "Khi chạy đoạn code dưới đây, Python phải xét **bao nhiêu**
 cau(G, "Người dùng gõ 1 rồi nhấn Enter. Đoạn code in ra gì?", ["Khác", "Một", "Một\nKhác", "TypeError"],
     code='chon = input()\nif chon == 1:\n    print("Một")\nelse:\n    print("Khác")', inputs=["1"],
     giai="`input()` luôn trả về **chuỗi**: `\"1\" == 1` là False. Phải so với `\"1\"` hoặc dùng `int(input())`.")
+
+# --- Phạm vi của biến ---
+cau(G, "Đoạn code dưới đây in ra gì?", ["Đạt", "NameError", "Không in gì", "SyntaxError"],
+    code='diem = 7\nif diem >= 5:\n    kq = "Đạt"\nprint(kq)',
+    giai="Khối `if` **không** tạo phạm vi riêng: dòng gán đã chạy thì sau khối vẫn dùng được `kq`.")
+
+cau(G, "Đổi `diem = 7` thành `diem = 3`. Đoạn code in ra gì?", ["NameError", "Đạt", "Không in gì", "None"],
+    code='diem = 3\nif diem >= 5:\n    kq = "Đạt"\nprint(kq)',
+    giai="Nhánh bị bỏ qua nên dòng `kq = \"Đạt\"` **chưa từng chạy**: hộp `kq` chưa có, dòng cuối báo **NameError**.")
+
+cau(G, "Đoạn code dưới đây in ra gì?", ["0", "30", "350", "NameError"],
+    code='tong = 350\nphi = 30\nif tong >= 300:\n    phi = 0\nprint(phi)',
+    giai="`phi` được gán sẵn 30 trước `if`. Đơn 350 đủ điều kiện nên `phi` đổi thành 0. Đơn dưới 300 thì vẫn giữ 30, không bao giờ lỗi.")
+
+_pv_goc = 'if diem >= 8:\n    xl = "Giỏi"\nelif diem >= 5:\n    xl = "Đạt"\n'
+_pv_sua = ['Thêm else: gán xl = "Chưa đạt"', 'Thêm elif diem >= 3: gán xl = "Yếu"',
+           "Đổi elif thành if", "Đổi tên biến xl thành Xl"]
+_pv_code = [_pv_goc + 'else:\n    xl = "Chưa đạt"\n', _pv_goc + 'elif diem >= 3:\n    xl = "Yếu"\n',
+            _pv_goc.replace("elif", "if"), _pv_goc.replace("xl", "Xl")]
+
+
+def _khong_loi(sua):
+    return all(ket_qua(f"diem = {d}\n{sua}print({'Xl' if 'Xl' in sua else 'xl'})") != "NameError" for d in [x / 2 for x in range(21)])
+
+
+cau(G, "Đoạn code dưới đây báo NameError với một số điểm. Sửa cách nào để **mọi** điểm từ 0 đến 10 đều không lỗi?", _pv_sua, 0,
+    code=_pv_goc + "print(xl)",
+    giai="Có `elif` mà không có `else` thì còn đường không gán `xl` (điểm dưới 5). Thêm `else` thì nhánh nào cũng gán. Thêm `elif diem >= 3` vẫn sót điểm dưới 3.",
+    kt=lambda: [_khong_loi(c) for c in _pv_code] == [True, False, False, False], mono=False)
+
+_CPP_PV = '#include <iostream>\nusing namespace std;\nint main() {\n    int n = 7;\n    if (n > 0) {\n        int kq = 1;\n    }\n    cout << kq;\n}'
+
+
+def _cpp_bao_loi(src):
+    import subprocess
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        f = Path(d) / "a.cpp"
+        f.write_text(src)
+        r = subprocess.run(["g++", "-o", str(Path(d) / "a"), str(f)], capture_output=True, text=True)
+    return r.returncode != 0 and "was not declared in this scope" in r.stderr
+
+
+cau(G, "Trong C++, biến khai báo bên trong khối `{ }` của `if` rồi dùng **sau** khối thì sao?",
+    ["Báo lỗi ngay khi biên dịch", "Chạy bình thường như Python", "In ra 0", "Chỉ lỗi khi nhánh if không chạy"], 0,
+    code="if (n > 0) {\n    int kq = 1;\n}\ncout << kq;",
+    giai="Trong C++, mỗi khối `{ }` có phạm vi riêng: ra khỏi khối là `kq` không còn. g++ báo lỗi ngay lúc biên dịch: `'kq' was not declared in this scope`.",
+    kt=lambda: _cpp_bao_loi(_CPP_PV), mono=False)
 
 # =================== ĐỀ CUỐI BUỔI: 20 câu ===================
 C = "tong-hop"
@@ -340,9 +391,79 @@ cau(C, "Đoạn code dưới đây in ra gì?", ["Dài", "Ngắn", "6", "TypeErr
     giai="`len(\"Python\")` là 6, mà `6 > 5` đúng.")
 
 
-assert len(DE["if"]) == 15 and len(DE["tong-hop"]) == 50, len(DE["tong-hop"])
+# =================== ĐỀ ÔN BUỔI 1: 15 câu (đầu buổi 2, không dùng if) ===================
+O = "on-buoi-1"
+cau(O, "Lệnh dưới đây in ra gì?", ["6 1", "6.25 1", "6 4", "1 6"],
+    code="print(25 // 4, 25 % 4)",
+    giai="25 = 4 × 6 + 1: thương nguyên là 6, còn dư 1.")
 
-BD.xuat({"if": {"thu_muc": "trac-nghiem-if", "h1": "if – elif – else", "phut": 15,
-                "mo_ta": "15 câu về if, else, elif, khối lệnh, thứ tự các nhánh và toán tử 3 ngôi."},
+cau(O, "Đoạn code dưới đây in ra gì?", ["6", "2", "0", "306"],
+    code="n = 3062\nprint(n // 10 % 10)",
+    giai="`3062 // 10` là 306, đẩy chữ số hàng chục về cuối; `306 % 10` lấy ra 6.")
+
+cau(O, "Đoạn code dưới đây cộng chữ số đầu và chữ số cuối của n. In ra gì?", ["5", "32", "3062", "8"],
+    code="n = 3062\nprint(n // 1000 + n % 10)",
+    giai="Chữ số đầu `3062 // 1000` là 3, chữ số cuối `3062 % 10` là 2. Hai số cộng nhau: 5.")
+
+cau(O, "Người dùng gõ 8 rồi gõ 2. Đoạn code in ra gì?", ["88", "16", "82", "TypeError"],
+    code="a = input()\nb = int(input())\nprint(a * b)", inputs=["8", "2"],
+    giai="`a` vẫn là chuỗi `\"8\"` vì quên `int()`, còn `b` là số 2. Chuỗi nhân số là lặp chuỗi: `88`.")
+
+cau(O, "Đoạn code dưới đây in ra gì?", ["4.0", "4", "2.0", "4.00"],
+    code="x = 10 / 5\nprint(x * 2)",
+    giai="`10 / 5` là `2.0` (phép `/` luôn cho số thực), nhân 2 vẫn là số thực `4.0`.")
+
+cau(O, "Đoạn code đổi phút ra giờ. In ra gì?", ["2h15", "2.25h15", "2h0.15", "{phut // 60}h{phut % 60}"],
+    code='phut = 135\nprint(f"{phut // 60}h{phut % 60}")',
+    giai="135 phút: `135 // 60` là 2 giờ, `135 % 60` là 15 phút còn dư. f-string chèn hai giá trị vào giữa chữ h.")
+
+_ten_kw = ["for", "For", "for_", "_for"]
+cau(O, "Tên nào **không** dùng được làm tên biến?", _ten_kw, 0,
+    giai="`for` là **từ khóa** của Python. `For` vẫn dùng được vì Python phân biệt chữ hoa và chữ thường; thêm `_` cũng hợp lệ.",
+    kt=lambda: [hop_le(f"{t} = 1") for t in _ten_kw] == [False, True, True, True])
+
+cau(O, "Đoạn code dưới đây in ra gì?", ["16", "8", "4", "2"],
+    code="x = 2\nx = x * x\nx = x * x\nprint(x)",
+    giai="Mỗi dòng lấy giá trị hiện tại nhân với chính nó: 2 → 4 → 16.")
+
+cau(O, "Lệnh dưới đây in ra gì?", ["=====", "= 5", "5", "TypeError"],
+    code='print("=" * 5)',
+    giai="Chuỗi nhân số là lặp chuỗi: dấu `=` lặp 5 lần. Hay dùng để in đường kẻ.")
+
+cau(O, "Lệnh dưới đây in ra gì?", ["8", "0071", "ValueError", "71"],
+    code='print(int("007") + 1)',
+    giai="`int(\"007\")` đổi được thành số 7 (số 0 ở đầu bị bỏ), cộng 1 là 8.")
+
+_float = ["7 / 7", "7 // 7", "7 % 7", "7 * 7"]
+cau(O, "Phép tính nào cho kết quả là số thực (`float`)?", _float, 0,
+    giai="Phép `/` **luôn** cho số thực, kể cả khi chia hết: `7 / 7` là `1.0`. Ba phép còn lại giữ số nguyên.",
+    kt=lambda: [type(eval(e)) is float for e in _float] == [True, False, False, False])
+
+cau(O, "Lệnh dưới đây in ra gì?", ["True False", "True True", "False False", "3 1"],
+    code="print(10 // 3 == 3, 10 % 3 == 0)",
+    giai="`10 // 3` là 3 nên vế đầu True. `10 % 3` là 1, khác 0, nên vế sau False.")
+
+cau(O, "Đoạn code dưới đây in ra gì?", ["2", "3", "1", "TrueTrueFalse"],
+    code="d = 5\nprint((d > 3) + (d > 4) + (d > 5))",
+    giai="Ba phép so sánh cho True, True, False. Khi cộng, True là 1, False là 0: tổng 2.")
+
+_thu_tu = "a = 5\nprint(a)\nprint(b)\nb = 2"
+cau(O, "Chương trình dưới đây chạy thì màn hình hiện gì?", ["5\nNameError", "NameError", "5\n2", "5"], 0,
+    code=_thu_tu,
+    giai="Python chạy từ trên xuống. Dòng 2 in 5; tới dòng 3, hộp `b` chưa có (dòng gán ở **dưới**) nên báo **NameError** và dừng.",
+    kt=lambda: man_hinh(_thu_tu) == "5\nNameError")
+
+cau(O, "Đoạn code dưới đây in ra gì?", ["3 giờ 20 phút", "3.33 giờ 20 phút", "3 giờ 2 phút", "20 giờ 3 phút"],
+    code='p = 200\nprint(p // 60, "giờ", p % 60, "phút")',
+    giai="200 phút = 3 × 60 + 20: được 3 giờ, dư 20 phút. Dấu phẩy trong `print` chèn một dấu cách giữa các phần.")
+
+
+assert len(DE["on-buoi-1"]) == 15 and not any("if " in q["code"] for q in DE["on-buoi-1"])
+assert len(DE["if"]) == 20 and len(DE["tong-hop"]) == 50, len(DE["tong-hop"])
+
+BD.xuat({"on-buoi-1": {"thu_muc": "trac-nghiem-on-buoi-1", "h1": "Ôn lại buổi 1", "phut": 15,
+                       "mo_ta": "15 câu ôn nhanh buổi 1 trước khi học rẽ nhánh: phép toán // và %, tách chữ số, input(), kiểu dữ liệu, f-string, tên biến và so sánh."},
+         "if": {"thu_muc": "trac-nghiem-if", "h1": "if – elif – else", "phut": 20,
+                "mo_ta": "20 câu về if, else, elif, khối lệnh, thứ tự các nhánh, toán tử 3 ngôi và phạm vi của biến."},
          "tong-hop": {"thu_muc": "trac-nghiem-tong-hop", "h1": "Tổng hợp buổi 1 và buổi 2", "phut": 45,
                       "mo_ta": "50 câu kết hợp rẽ nhánh với biến, kiểu dữ liệu, input(), phép toán, tách chữ số, hàm có sẵn và so sánh."}})
