@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trắc nghiệm buổi 3 · Ôn lại buổi 2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap">
+<style>
+:root { --navy: #0B3C49; --teal: #1F7A7A; --yel: #FFC83D; --bg: #F7F9F8; --card: #FDFEFD; --mint: #E5F0EE; --ink: #1C2B31; --muted: #5B6F75; --ok: #1E7A46; --okbg: #E3F2E9; --bad: #C2410C; --badbg: #FBEDE5; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 18px; line-height: 1.5; }
+header { background: var(--navy); color: #F7F9F8; padding: 28px 20px 26px; }
+.wrap { max-width: 920px; margin: 0 auto; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.eb { color: var(--yel); font-weight: 700; letter-spacing: 0.12em; font-size: 14px; text-transform: uppercase; margin: 0; }
+h1 { margin: 6px 0 4px; font-size: 34px; line-height: 1.2; }
+header a { color: #BFD8D5; text-decoration: none; font-size: 16px; }
+header a:hover { color: #fff; }
+.meta { margin: 8px 0 0; color: #BFD8D5; font-size: 16px; }
+main { padding: 24px 20px 120px; }
+.info { color: var(--muted); margin: 0 0 18px; }
+.diem { display: none; background: var(--navy); color: #fff; border-radius: 20px; padding: 22px 26px; margin-bottom: 22px; align-items: center; gap: 22px; flex-wrap: wrap; }
+.diem.hien { display: flex; }
+.diem .so { font-size: 52px; font-weight: 800; color: var(--yel); line-height: 1; }
+.diem .chu { flex: 1; min-width: 200px; }
+.diem .chu b { font-size: 22px; }
+.q { background: var(--card); border-radius: 20px; padding: 22px 24px; margin-bottom: 16px; box-shadow: 0 4px 16px rgba(11, 60, 73, 0.06); border: 3px solid transparent; }
+.q.dung { border-color: var(--ok); }
+.q.sai { border-color: var(--bad); }
+.qh { display: flex; gap: 14px; align-items: flex-start; }
+.qn { flex: 0 0 auto; background: var(--mint); color: var(--navy); font-weight: 800; border-radius: 12px; padding: 2px 12px; font-size: 16px; margin-top: 2px; }
+.q.dung .qn { background: var(--ok); color: #fff; }
+.q.sai .qn { background: var(--bad); color: #fff; }
+.qt { margin: 0; font-weight: 600; }
+.qt code, .giai code { font-family: 'Roboto Mono', monospace; color: var(--teal); font-weight: 700; font-size: 0.95em; }
+.go { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+.go b { font-family: 'Roboto Mono', monospace; color: var(--navy); }
+pre { background: #0F2A33; color: #E8F1EF; border-radius: 14px; padding: 16px 20px; margin: 14px 0 0; overflow-x: auto; font-family: 'Roboto Mono', monospace; font-size: 16px; line-height: 1.6; white-space: normal; }
+pre .s { color: #FFC83D; }
+pre .f { color: #7FDCD0; }
+pre .c { color: #93A7AC; }
+pre .b { color: #FF9B7A; }
+pre .k { color: #F7A8C4; font-weight: 700; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+@media (max-width: 640px) { .opts { grid-template-columns: 1fr; } h1 { font-size: 26px; } }
+.opt { display: flex; gap: 12px; align-items: flex-start; text-align: left; background: var(--mint); border: 3px solid transparent; border-radius: 14px; padding: 10px 14px; font: inherit; color: var(--ink); cursor: pointer; }
+.opt:hover { border-color: #B8C7CB; }
+.opt .l { flex: 0 0 30px; height: 30px; border-radius: 50%; background: #fff; color: var(--navy); font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+.opt .v { padding-top: 2px; }
+.opt .v.m { font-family: 'Roboto Mono', monospace; font-size: 16px; padding-top: 3px; }
+.opt.chon { border-color: var(--navy); background: #fff; }
+.opt.chon .l { background: var(--navy); color: #fff; }
+.nop .opt { cursor: default; }
+.nop .opt:hover { border-color: transparent; }
+.nop .opt.chon { border-color: var(--bad); background: var(--badbg); }
+.nop .opt.chon .l { background: var(--bad); }
+.nop .opt.dap { border-color: var(--ok); background: var(--okbg); }
+.nop .opt.dap .l { background: var(--ok); color: #fff; }
+.giai { display: none; margin: 14px 0 0; background: #FFF6DC; border-radius: 12px; padding: 12px 16px; font-size: 16px; }
+.nop .giai { display: block; }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; box-shadow: 0 -6px 20px rgba(11, 60, 73, 0.1); padding: 12px 20px; }
+.bar .wrap { display: flex; align-items: center; gap: 16px; }
+.prog { flex: 1; }
+.prog p { margin: 0 0 6px; font-size: 15px; color: var(--muted); }
+.track { height: 10px; background: var(--mint); border-radius: 99px; overflow: hidden; }
+.fill { height: 100%; width: 0; background: var(--teal); border-radius: 99px; transition: width 0.2s; }
+.btn { border: 0; font: inherit; font-weight: 700; border-radius: 14px; padding: 12px 22px; cursor: pointer; }
+.btn.chinh { background: var(--yel); color: var(--navy); }
+.btn.phu { background: var(--mint); color: var(--navy); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.loc { display: none; }
+.nop-all .loc { display: inline-block; }
+.chi-sai .q.dung { display: none; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><div><p class="eb">Trắc nghiệm · Buổi 3</p><h1>Ôn lại buổi 2</h1></div><a href="../">← Về slide buổi 3</a></div>
+<p class="meta">15 câu · khoảng 15 phút · Ôn trước khi học vòng lặp</p>
+</div></header>
+<main><div class="wrap" id="khung">
+<p class="info" id="info"></p>
+<div class="diem" id="diem"><div class="so" id="so"></div><div class="chu" id="chu"></div>
+<button class="btn phu loc" id="loc">Chỉ xem câu sai</button></div>
+<div id="ds"></div>
+</div></main>
+<div class="bar"><div class="wrap"><div class="prog"><p id="dem"></p><div class="track"><div class="fill" id="fill"></div></div></div>
+<button class="btn phu" id="lai">Làm lại</button><button class="btn chinh" id="nop">Nộp bài</button></div></div>
+<script>
+const DATA = {"on-buoi-2": {"mo_ta": "15 câu ôn nhanh buổi 2 trước khi học vòng lặp: if, elif, else, thụt lề, toán tử so sánh, and/or/not, biến trong nhánh và toán tử ba ngôi.", "cau": [
+{"hoi": "Đoạn code dưới đây in ra gì?", "code": "a&#160;=&#160;7<br>b&#160;=&#160;3<br><span class=\"f\">print</span>(a&#160;&gt;&#160;b,&#160;a&#160;==&#160;b)", "go": "", "chon": ["True True", "True False", "False True", "7 3"], "mono": [true, true, true, true], "dung": 1, "giai": "<code>7 &gt; 3</code> đúng nên vế đầu là <code>True</code>. Dấu <code>==</code> so sánh bằng nhau: 7 khác 3 nên vế sau là <code>False</code>."},
+{"hoi": "Đoạn code dưới đây in ra gì?", "code": "n&#160;=&#160;4<br><span class=\"k\">if</span>&#160;n&#160;%&#160;2&#160;==&#160;0:<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(<span class=\"s\">\"Chẵn\"</span>)<br><span class=\"k\">else</span>:<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(<span class=\"s\">\"Lẻ\"</span>)", "go": "", "chon": ["Chẵn", "Lẻ", "4", "Không in gì"], "mono": [true, true, true, false], "dung": 0, "giai": "<code>4 % 2</code> là 0 nên điều kiện <code>n % 2 == 0</code> đúng. Python chạy nhánh <code>if</code> và in <code>Chẵn</code>."},
+{"hoi": "Với <code>x = -3</code>, đoạn code in ra gì?", "code": "x&#160;=&#160;-3<br><span class=\"k\">if</span>&#160;x&#160;&gt;&#160;0:<br>&#160;&#160;&#160;&#160;x&#160;=&#160;x&#160;+&#160;1<br><span class=\"f\">print</span>(x)", "go": "", "chon": ["-3", "-2", "0", "NameError"], "mono": [true, true, true, true], "dung": 0, "giai": "<code>-3 &gt; 0</code> sai nên dòng <code>x = x + 1</code> bị bỏ qua. <code>x</code> vẫn là -3."},
+{"hoi": "Đoạn code dưới đây in ra gì?", "code": "x&#160;=&#160;8<br><span class=\"k\">if</span>&#160;x&#160;&gt;&#160;5:<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(<span class=\"s\">\"A\"</span>)<br><span class=\"f\">print</span>(<span class=\"s\">\"B\"</span>)", "go": "", "chon": ["A", "B", "A<br>B", "IndentationError"], "mono": [true, true, true, true], "dung": 2, "giai": "Điều kiện đúng nên in A. Dòng <code>print(\"B\")</code> không thụt lề, nằm ngoài <code>if</code>, nên luôn chạy sau đó."},
+{"hoi": "Đoạn code xếp loại dưới đây in ra gì?", "code": "diem&#160;=&#160;7<br><span class=\"k\">if</span>&#160;diem&#160;&gt;=&#160;8:<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(<span class=\"s\">\"Giỏi\"</span>)<br><span class=\"k\">elif</span>&#160;diem&#160;&gt;=&#160;5:<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(<span class=\"s\">\"Đạt\"</span>)<br><span class=\"k\">else</span>:<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(<span class=\"s\">\"Chưa đạt\"</span>)", "go": "", "chon": ["Giỏi", "Đạt", "Chưa đạt", "Không in gì"], "mono": [true, true, true, false], "dung": 1, "giai": "<code>7 &gt;= 8</code> sai, Python xét tiếp <code>7 &gt;= 5</code> đúng nên in <code>Đạt</code> rồi dừng cả chuỗi nhánh."},
+{"hoi": "Với <code>n = 12</code>, Python phải xét <b>bao nhiêu</b> điều kiện?", "code": "n&#160;=&#160;12<br><span class=\"k\">if</span>&#160;n&#160;&lt;&#160;10:<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(<span class=\"s\">\"A\"</span>)<br><span class=\"k\">elif</span>&#160;n&#160;&lt;&#160;20:<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(<span class=\"s\">\"B\"</span>)<br><span class=\"k\">elif</span>&#160;n&#160;&lt;&#160;30:<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(<span class=\"s\">\"C\"</span>)<br><span class=\"k\">else</span>:<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(<span class=\"s\">\"D\"</span>)", "go": "", "chon": ["1", "2", "3", "4"], "mono": [true, true, true, true], "dung": 1, "giai": "Xét <code>12 &lt; 10</code> sai, rồi <code>12 &lt; 20</code> đúng: in B và dừng. Chỉ có 2 điều kiện được xét."},
+{"hoi": "Với <code>x = 5</code>, lệnh dưới đây in ra gì?", "code": "x&#160;=&#160;5<br><span class=\"f\">print</span>(x&#160;&gt;&#160;0&#160;<span class=\"k\">and</span>&#160;x&#160;&lt;&#160;10)", "go": "", "chon": ["True", "False", "5", "TypeError"], "mono": [true, true, true, true], "dung": 0, "giai": "<code>x &gt; 0</code> đúng và <code>x &lt; 10</code> cũng đúng. Toán tử <code>and</code> cho <code>True</code> khi cả hai vế đều đúng."},
+{"hoi": "Với <code>d = 12</code>, lệnh dưới đây in ra gì?", "code": "d&#160;=&#160;12<br><span class=\"f\">print</span>(d&#160;&gt;=&#160;0&#160;<span class=\"k\">or</span>&#160;d&#160;&lt;=&#160;9)", "go": "", "chon": ["True", "False", "12", "NameError"], "mono": [true, true, true, true], "dung": 0, "giai": "<code>d &gt;= 0</code> đã đúng. Với <code>or</code>, chỉ cần một vế đúng nên kết quả là <code>True</code>, không cần xét điều kiện còn lại."},
+{"hoi": "Người dùng gõ 1 rồi nhấn Enter. Đoạn code in ra gì?", "code": "chon&#160;=&#160;<span class=\"f\">input</span>()<br><span class=\"k\">if</span>&#160;chon&#160;==&#160;1:<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(<span class=\"s\">\"Một\"</span>)<br><span class=\"k\">else</span>:<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(<span class=\"s\">\"Khác\"</span>)", "go": "1", "chon": ["Một", "Khác", "1", "TypeError"], "mono": [true, true, true, true], "dung": 1, "giai": "<code>input()</code> trả về chuỗi <code>\"1\"</code>, không phải số 1. So sánh <code>\"1\" == 1</code> sai nên chương trình in <code>Khác</code>."},
+{"hoi": "Đoạn code dưới đây in ra gì?", "code": "n&#160;=&#160;3<br><span class=\"k\">if</span>&#160;n&#160;&gt;&#160;0:<br>&#160;&#160;&#160;&#160;kq&#160;=&#160;<span class=\"s\">\"Dương\"</span><br><span class=\"f\">print</span>(kq)", "go": "", "chon": ["Dương", "3", "NameError", "Không in gì"], "mono": [true, true, true, false], "dung": 0, "giai": "Điều kiện đúng nên <code>kq</code> được gán <code>\"Dương\"</code>. Khối <code>if</code> không tạo phạm vi riêng, nên sau khối vẫn dùng được <code>kq</code>."},
+{"hoi": "Với <code>diem = 4</code>, đoạn code dưới đây cho kết quả gì?", "code": "diem&#160;=&#160;4<br><span class=\"k\">if</span>&#160;diem&#160;&gt;=&#160;5:<br>&#160;&#160;&#160;&#160;xl&#160;=&#160;<span class=\"s\">\"Đạt\"</span><br><span class=\"f\">print</span>(xl)", "go": "", "chon": ["Đạt", "Chưa đạt", "NameError", "Không in gì"], "mono": [true, true, true, false], "dung": 2, "giai": "Điều kiện sai nên dòng gán <code>xl</code> chưa từng chạy. Tới <code>print(xl)</code>, biến <code>xl</code> chưa tồn tại nên Python báo <code>NameError</code>."},
+{"hoi": "Đoạn code dùng <code>if</code> lồng nhau in ra gì?", "code": "n&#160;=&#160;12<br><span class=\"k\">if</span>&#160;n&#160;&gt;&#160;0:<br>&#160;&#160;&#160;&#160;<span class=\"k\">if</span>&#160;n&#160;%&#160;2&#160;==&#160;0:<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(<span class=\"s\">\"Dương, chẵn\"</span>)<br>&#160;&#160;&#160;&#160;<span class=\"k\">else</span>:<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(<span class=\"s\">\"Dương, lẻ\"</span>)", "go": "", "chon": ["Dương, chẵn", "Dương, lẻ", "Chẵn", "Không in gì"], "mono": [true, true, true, false], "dung": 0, "giai": "12 lớn hơn 0 nên đi vào <code>if</code> ngoài. <code>12 % 2 == 0</code> đúng nên <code>if</code> trong in <code>Dương, chẵn</code>."},
+{"hoi": "Đoạn code dùng toán tử ba ngôi in ra gì?", "code": "n&#160;=&#160;7<br>kq&#160;=&#160;<span class=\"s\">\"Chẵn\"</span>&#160;<span class=\"k\">if</span>&#160;n&#160;%&#160;2&#160;==&#160;0&#160;<span class=\"k\">else</span>&#160;<span class=\"s\">\"Lẻ\"</span><br><span class=\"f\">print</span>(kq)", "go": "", "chon": ["Chẵn", "Lẻ", "0", "SyntaxError"], "mono": [true, true, true, true], "dung": 1, "giai": "<code>7 % 2 == 0</code> sai nên toán tử ba ngôi chọn giá trị sau <code>else</code>, tức <code>\"Lẻ\"</code>."},
+{"hoi": "Đoạn code có hai <code>if</code> riêng in ra gì?", "code": "x&#160;=&#160;6<br><span class=\"k\">if</span>&#160;x&#160;&gt;&#160;0:<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(<span class=\"s\">\"A\"</span>)<br><span class=\"k\">if</span>&#160;x&#160;%&#160;2&#160;==&#160;0:<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(<span class=\"s\">\"B\"</span>)", "go": "", "chon": ["A", "B", "A<br>B", "Không in gì"], "mono": [true, true, true, false], "dung": 2, "giai": "Hai <code>if</code> riêng được xét độc lập. Cả hai điều kiện đều đúng nên in A rồi in B."},
+{"hoi": "Đoạn code kiểm tra năm nhuận in ra gì?", "code": "nam&#160;=&#160;2024<br><span class=\"k\">if</span>&#160;nam&#160;%&#160;400&#160;==&#160;0&#160;<span class=\"k\">or</span>&#160;(nam&#160;%&#160;4&#160;==&#160;0&#160;<span class=\"k\">and</span>&#160;nam&#160;%&#160;100&#160;!=&#160;0):<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(<span class=\"s\">\"Nhuận\"</span>)<br><span class=\"k\">else</span>:<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(<span class=\"s\">\"Không nhuận\"</span>)", "go": "", "chon": ["Nhuận", "Không nhuận", "2024", "SyntaxError"], "mono": [true, true, true, true], "dung": 0, "giai": "2024 chia hết cho 4 nhưng không chia hết cho 100, nên <code>nam % 4 == 0 and nam % 100 != 0</code> đúng. Năm 2024 là năm nhuận."}
+]}};
+const de = Object.keys(DATA)[0];
+const $ = (id) => document.getElementById(id);
+const luu = (k) => "tn-b3-" + k;
+function tai(k) { try { return JSON.parse(localStorage.getItem(luu(k))) || { chon: {}, nop: false }; } catch (e) { return { chon: {}, nop: false }; } }
+function ghi(k, s) { try { localStorage.setItem(luu(k), JSON.stringify(s)); } catch (e) {} }
+let tt = tai(de);
+
+function ve() {
+  const d = DATA[de];
+  $("info").textContent = d.mo_ta + " Chọn một đáp án cho mỗi câu rồi bấm Nộp bài.";
+  $("ds").innerHTML = d.cau.map((q, i) => `
+<div class="q" id="q${i}"><div class="qh"><span class="qn">${i + 1}</span><div style="flex:1">
+<p class="qt">${q.hoi}</p>${q.go ? `<p class="go">Dữ liệu gõ vào: <b>${q.go}</b></p>` : ""}${q.code ? `<pre>${q.code}</pre>` : ""}
+<div class="opts">${q.chon.map((c, j) => `<button class="opt" data-i="${i}" data-j="${j}"><span class="l">${"ABCD"[j]}</span><span class="v ${q.mono[j] ? "m" : ""}">${c}</span></button>`).join("")}</div>
+<div class="giai">Đáp án <b>${"ABCD"[q.dung]}</b>. ${q.giai}</div></div></div></div>`).join("");
+  document.querySelectorAll(".opt").forEach((b) => b.onclick = () => {
+    if (tt.nop) return;
+    tt.chon[b.dataset.i] = +b.dataset.j;
+    ghi(de, tt);
+    capNhat();
+  });
+  $("khung").classList.remove("chi-sai");
+  $("loc").textContent = "Chỉ xem câu sai";
+  capNhat();
+}
+
+function capNhat() {
+  const d = DATA[de], n = d.cau.length, lam = Object.keys(tt.chon).length;
+  d.cau.forEach((q, i) => {
+    const el = $("q" + i);
+    el.classList.toggle("nop", tt.nop);
+    el.classList.toggle("dung", tt.nop && tt.chon[i] === q.dung);
+    el.classList.toggle("sai", tt.nop && tt.chon[i] !== q.dung);
+    el.querySelectorAll(".opt").forEach((b) => {
+      const j = +b.dataset.j;
+      b.classList.toggle("chon", tt.chon[i] === j);
+      b.classList.toggle("dap", tt.nop && j === q.dung);
+    });
+  });
+  $("dem").textContent = tt.nop ? `Đã nộp · đúng ${diemSo()}/${n} câu` : `Đã làm ${lam}/${n} câu`;
+  $("fill").style.width = (100 * lam / n) + "%";
+  $("nop").disabled = tt.nop;
+  $("khung").classList.toggle("nop-all", tt.nop);
+  const dg = $("diem");
+  dg.classList.toggle("hien", tt.nop);
+  if (tt.nop) {
+    const s = diemSo(), thang = Math.round(100 * s / n) / 10;
+    $("so").textContent = `${s}/${n}`;
+    $("chu").innerHTML = `<b>${thang.toString().replace(".", ",")} điểm</b><br>${s === n ? "Tuyệt vời, đúng hết!" : "Xem lại các câu viền đỏ: đáp án đúng tô xanh, có giải thích bên dưới."}`;
+  }
+}
+
+function diemSo() { return DATA[de].cau.filter((q, i) => tt.chon[i] === q.dung).length; }
+
+$("nop").onclick = () => {
+  const n = DATA[de].cau.length, lam = Object.keys(tt.chon).length;
+  if (lam < n && !confirm(`Còn ${n - lam} câu chưa làm. Vẫn nộp bài?`)) return;
+  tt.nop = true;
+  ghi(de, tt);
+  capNhat();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+$("lai").onclick = () => {
+  if (Object.keys(tt.chon).length && !tt.nop && !confirm("Xóa hết các lựa chọn và làm lại?")) return;
+  tt = { chon: {}, nop: false };
+  ghi(de, tt);
+  ve();
+  window.scrollTo({ top: 0 });
+};
+$("loc").onclick = () => {
+  const k = $("khung").classList.toggle("chi-sai");
+  $("loc").textContent = k ? "Xem tất cả" : "Chỉ xem câu sai";
+};
+ve();
+</script>
+</body>
+</html>
