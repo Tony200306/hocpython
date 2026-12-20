@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trắc nghiệm buổi 3 · Ôn lại buổi 3</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap">
+<style>
+:root { --navy: #0B3C49; --teal: #1F7A7A; --yel: #FFC83D; --bg: #F7F9F8; --card: #FDFEFD; --mint: #E5F0EE; --ink: #1C2B31; --muted: #5B6F75; --ok: #1E7A46; --okbg: #E3F2E9; --bad: #C2410C; --badbg: #FBEDE5; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 18px; line-height: 1.5; }
+header { background: var(--navy); color: #F7F9F8; padding: 28px 20px 26px; }
+.wrap { max-width: 920px; margin: 0 auto; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.eb { color: var(--yel); font-weight: 700; letter-spacing: 0.12em; font-size: 14px; text-transform: uppercase; margin: 0; }
+h1 { margin: 6px 0 4px; font-size: 34px; line-height: 1.2; }
+header a { color: #BFD8D5; text-decoration: none; font-size: 16px; }
+header a:hover { color: #fff; }
+.meta { margin: 8px 0 0; color: #BFD8D5; font-size: 16px; }
+main { padding: 24px 20px 120px; }
+.info { color: var(--muted); margin: 0 0 18px; }
+.diem { display: none; background: var(--navy); color: #fff; border-radius: 20px; padding: 22px 26px; margin-bottom: 22px; align-items: center; gap: 22px; flex-wrap: wrap; }
+.diem.hien { display: flex; }
+.diem .so { font-size: 52px; font-weight: 800; color: var(--yel); line-height: 1; }
+.diem .chu { flex: 1; min-width: 200px; }
+.diem .chu b { font-size: 22px; }
+.q { background: var(--card); border-radius: 20px; padding: 22px 24px; margin-bottom: 16px; box-shadow: 0 4px 16px rgba(11, 60, 73, 0.06); border: 3px solid transparent; }
+.q.dung { border-color: var(--ok); }
+.q.sai { border-color: var(--bad); }
+.qh { display: flex; gap: 14px; align-items: flex-start; }
+.qn { flex: 0 0 auto; background: var(--mint); color: var(--navy); font-weight: 800; border-radius: 12px; padding: 2px 12px; font-size: 16px; margin-top: 2px; }
+.q.dung .qn { background: var(--ok); color: #fff; }
+.q.sai .qn { background: var(--bad); color: #fff; }
+.qt { margin: 0; font-weight: 600; }
+.qt code, .giai code { font-family: 'Roboto Mono', monospace; color: var(--teal); font-weight: 700; font-size: 0.95em; }
+pre { background: #0F2A33; color: #E8F1EF; border-radius: 14px; padding: 16px 20px; margin: 14px 0 0; overflow-x: auto; font-family: 'Roboto Mono', monospace; font-size: 16px; line-height: 1.6; white-space: normal; }
+pre .s { color: #FFC83D; }
+pre .f { color: #7FDCD0; }
+pre .k { color: #F7A8C4; font-weight: 700; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+@media (max-width: 640px) { .opts { grid-template-columns: 1fr; } h1 { font-size: 26px; } }
+.opt { display: flex; gap: 12px; align-items: flex-start; text-align: left; background: var(--mint); border: 3px solid transparent; border-radius: 14px; padding: 10px 14px; font: inherit; color: var(--ink); cursor: pointer; }
+.opt:hover { border-color: #B8C7CB; }
+.opt .l { flex: 0 0 30px; height: 30px; border-radius: 50%; background: #fff; color: var(--navy); font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+.opt .v { padding-top: 2px; }
+.opt .v.m { font-family: 'Roboto Mono', monospace; font-size: 16px; padding-top: 3px; }
+.opt.chon { border-color: var(--navy); background: #fff; }
+.opt.chon .l { background: var(--navy); color: #fff; }
+.nop .opt { cursor: default; }
+.nop .opt:hover { border-color: transparent; }
+.nop .opt.chon { border-color: var(--bad); background: var(--badbg); }
+.nop .opt.chon .l { background: var(--bad); }
+.nop .opt.dap { border-color: var(--ok); background: var(--okbg); }
+.nop .opt.dap .l { background: var(--ok); color: #fff; }
+.giai { display: none; margin: 14px 0 0; background: #FFF6DC; border-radius: 12px; padding: 12px 16px; font-size: 16px; }
+.nop .giai { display: block; }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; box-shadow: 0 -6px 20px rgba(11, 60, 73, 0.1); padding: 12px 20px; }
+.bar .wrap { display: flex; align-items: center; gap: 16px; }
+.prog { flex: 1; }
+.prog p { margin: 0 0 6px; font-size: 15px; color: var(--muted); }
+.track { height: 10px; background: var(--mint); border-radius: 99px; overflow: hidden; }
+.fill { height: 100%; width: 0; background: var(--teal); border-radius: 99px; transition: width 0.2s; }
+.btn { border: 0; font: inherit; font-weight: 700; border-radius: 14px; padding: 12px 22px; cursor: pointer; }
+.btn.chinh { background: var(--yel); color: var(--navy); }
+.btn.phu { background: var(--mint); color: var(--navy); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.loc { display: none; }
+.nop-all .loc { display: inline-block; }
+.chi-sai .q.dung { display: none; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><div><p class="eb">Trắc nghiệm · Buổi 3</p><h1>Ôn lại buổi 3</h1></div><a href="../">← Về slide buổi 3</a></div>
+<p class="meta">15 câu · khoảng 15 phút · for, range(), while, duyệt chữ số, break và continue</p>
+</div></header>
+<main><div class="wrap" id="khung">
+<p class="info" id="info"></p>
+<div class="diem" id="diem"><div class="so" id="so"></div><div class="chu" id="chu"></div>
+<button class="btn phu loc" id="loc">Chỉ xem câu sai</button></div>
+<div id="ds"></div>
+</div></main>
+<div class="bar"><div class="wrap"><div class="prog"><p id="dem"></p><div class="track"><div class="fill" id="fill"></div></div></div>
+<button class="btn phu" id="lai">Làm lại</button><button class="btn chinh" id="nop">Nộp bài</button></div></div>
+<script>
+const DATA = {"on-buoi-3": {"mo_ta": "15 câu ôn nhanh buổi 3: vòng lặp for, ba dạng range(), duyệt chuỗi, for lồng nhau, while, duyệt chữ số, vòng lặp vô hạn, break và continue.", "cau": [
+{"hoi": "Đoạn code dưới đây in ra gì?", "code": "<span class=\"k\">for</span>&#160;i&#160;<span class=\"k\">in</span>&#160;<span class=\"f\">range</span>(3):<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(<span class=\"s\">\"Vòng\"</span>,&#160;i)", "chon": ["Vòng 1<br>Vòng 2<br>Vòng 3", "Vòng 0<br>Vòng 1<br>Vòng 2", "0<br>1<br>2", "Vòng 0<br>Vòng 1<br>Vòng 2<br>Vòng 3"], "mono": [true, true, true, true], "dung": 1, "giai": "<code>range(3)</code> cho lần lượt 0, 1, 2. Biến <code>i</code> tự nhận giá trị mới ở đầu mỗi vòng nên chương trình in ba dòng từ <code>Vòng 0</code> đến <code>Vòng 2</code>."},
+{"hoi": "Đoạn code dưới đây in ra gì?", "code": "<span class=\"k\">for</span>&#160;i&#160;<span class=\"k\">in</span>&#160;<span class=\"f\">range</span>(1,&#160;6):<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(i,&#160;end=<span class=\"s\">\" \"</span>)", "chon": ["1 2 3 4", "0 1 2 3 4 5", "1 2 3 4 5", "1 2 3 4 5 6"], "mono": [true, true, true, true], "dung": 2, "giai": "<code>range(1, 6)</code> lấy đầu 1 nhưng <b>không lấy</b> điểm kết thúc 6. Vì vậy <code>i</code> chạy qua 1, 2, 3, 4, 5. <code>end=\" \"</code> giữ các số trên cùng một dòng."},
+{"hoi": "Lệnh <code>print(list(range(2, 12, 3)))</code> in ra gì?", "code": "<span class=\"f\">print</span>(<span class=\"f\">list</span>(<span class=\"f\">range</span>(2,&#160;12,&#160;3)))", "chon": ["[2, 5, 8, 11]", "[2, 5, 8, 11, 14]", "[2, 5, 8]", "[3, 6, 9, 12]"], "mono": [true, true, true, true], "dung": 0, "giai": "Bắt đầu từ 2, mỗi vòng cộng 3: 2, 5, 8, 11. Số tiếp theo là 14, đã vượt điểm kết thúc 12 nên <code>range</code> dừng."},
+{"hoi": "Đoạn code đếm ngược in ra gì?", "code": "<span class=\"k\">for</span>&#160;i&#160;<span class=\"k\">in</span>&#160;<span class=\"f\">range</span>(3,&#160;0,&#160;-1):<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(i,&#160;end=<span class=\"s\">\" \"</span>)", "chon": ["1 2 3", "3 2 1", "3 2 1 0", "Không in gì"], "mono": [true, true, true, false], "dung": 1, "giai": "Điểm đầu là 3, bước nhảy là -1 và điểm kết thúc 0 không được lấy. Vì vậy <code>i</code> lần lượt là 3, 2, 1."},
+{"hoi": "Đoạn code dưới đây in ra gì?", "code": "<span class=\"k\">for</span>&#160;i&#160;<span class=\"k\">in</span>&#160;<span class=\"f\">range</span>(5,&#160;1):<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(i)<br><span class=\"f\">print</span>(<span class=\"s\">\"Hết\"</span>)", "chon": ["5 4 3 2<br>Hết", "5<br>Hết", "Hết", "Báo lỗi"], "mono": [true, true, true, false], "dung": 2, "giai": "Không ghi bước thì bước mặc định là +1. Từ 5 đi lên không thể tới 1 nên dãy rỗng: vòng <code>for</code> không chạy lần nào, không báo lỗi. Dòng <code>print(\"Hết\")</code> vẫn chạy."},
+{"hoi": "Đoạn code tính tổng dưới đây in ra gì?", "code": "tong&#160;=&#160;0<br><span class=\"k\">for</span>&#160;i&#160;<span class=\"k\">in</span>&#160;<span class=\"f\">range</span>(1,&#160;5):<br>&#160;&#160;&#160;&#160;tong&#160;+=&#160;i<br><span class=\"f\">print</span>(tong)", "chon": ["10", "15", "24", "0 1 3 6 10"], "mono": [true, true, true, true], "dung": 0, "giai": "<code>tong</code> lần lượt nhận 1, 3, 6, 10, tức là 1 + 2 + 3 + 4 = 10. Dòng <code>print(tong)</code> không thụt lề nên nằm ngoài vòng lặp và chỉ in một lần."},
+{"hoi": "Đoạn code duyệt chuỗi dưới đây in ra gì?", "code": "<span class=\"k\">for</span>&#160;ch&#160;<span class=\"k\">in</span>&#160;<span class=\"s\">\"NAM\"</span>:<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(ch)", "chon": ["N A M", "0<br>1<br>2", "NAM", "N<br>A<br>M"], "mono": [true, true, true, true], "dung": 3, "giai": "Khi duyệt trực tiếp một chuỗi, <code>ch</code> lần lượt nhận từng ký tự <code>N</code>, <code>A</code>, <code>M</code>. Không cần <code>range()</code> và không cần biết trước độ dài chuỗi."},
+{"hoi": "Đoạn code dùng <code>for</code> lồng nhau in ra hình nào?", "code": "<span class=\"k\">for</span>&#160;i&#160;<span class=\"k\">in</span>&#160;<span class=\"f\">range</span>(1,&#160;5):<br>&#160;&#160;&#160;&#160;<span class=\"k\">for</span>&#160;j&#160;<span class=\"k\">in</span>&#160;<span class=\"f\">range</span>(i):<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(<span class=\"s\">\"*\"</span>,&#160;end=<span class=\"s\">\"\"</span>)<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>()", "chon": ["****<br>****<br>****<br>****", "*<br>**<br>***", "*<br>**<br>***<br>****", "****************"], "mono": [true, true, true, true], "dung": 2, "giai": "Vòng ngoài quản lý từng hàng. Ở hàng <code>i</code>, vòng trong chạy <code>i</code> lần nên số sao của bốn hàng là 1, 2, 3, 4. <code>print()</code> sau vòng trong giúp xuống dòng."},
+{"hoi": "Đoạn code dùng <code>while</code> dưới đây in ra gì?", "code": "x&#160;=&#160;1<br><span class=\"k\">while</span>&#160;x&#160;&lt;&#160;10:<br>&#160;&#160;&#160;&#160;x&#160;=&#160;x&#160;*&#160;2<br><span class=\"f\">print</span>(x)", "chon": ["8", "10", "2", "16"], "mono": [true, true, true, true], "dung": 3, "giai": "<code>x</code> lần lượt là 1, 2, 4, 8. Khi <code>x = 8</code>, điều kiện <code>8 &lt; 10</code> vẫn đúng nên vòng lặp chạy thêm một lần nữa thành 16. Lúc này điều kiện sai và vòng lặp dừng."},
+{"hoi": "Đoạn code tính tổng các chữ số của 507 in ra gì?", "code": "n&#160;=&#160;507<br>tong&#160;=&#160;0<br><span class=\"k\">while</span>&#160;n&#160;&gt;&#160;0:<br>&#160;&#160;&#160;&#160;tong&#160;+=&#160;n&#160;%&#160;10<br>&#160;&#160;&#160;&#160;n&#160;//=&#160;10<br><span class=\"f\">print</span>(tong)", "chon": ["507", "12", "0", "7"], "mono": [true, true, true, true], "dung": 1, "giai": "<code>n % 10</code> lấy chữ số cuối: 7, 0, 5. Cộng vào <code>tong</code> được 12. Sau mỗi vòng, <code>n //= 10</code> bỏ chữ số cuối; tổng vẫn nằm trong <code>tong</code>."},
+{"hoi": "Với <code>n = 4725</code>, đoạn code in các chữ số theo thứ tự nào?", "code": "n&#160;=&#160;4725<br><span class=\"k\">while</span>&#160;n&#160;&gt;&#160;0:<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(n&#160;%&#160;10,&#160;end=<span class=\"s\">\" \"</span>)<br>&#160;&#160;&#160;&#160;n&#160;//=&#160;10", "chon": ["4 7 2 5", "4725", "5 2 7 4", "5 7 2 4"], "mono": [true, true, true, true], "dung": 2, "giai": "<code>n % 10</code> luôn lấy chữ số cuối nên các chữ số xuất hiện từ phải sang trái: 5, 2, 7, 4. Sau đó <code>n //= 10</code> loại chữ số vừa lấy."},
+{"hoi": "Chuyện gì xảy ra khi chạy đoạn code này?", "code": "i&#160;=&#160;10<br><span class=\"k\">while</span>&#160;i&#160;&gt;&#160;0:<br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(i)<br>&#160;&#160;&#160;&#160;i&#160;+=&#160;1", "chon": ["Lặp vô hạn", "In 10 về 1", "Không in gì", "Báo lỗi"], "mono": [false, false, false, false], "dung": 0, "giai": "<code>i</code> bắt đầu là 10 rồi tăng thành 11, 12, 13… nên luôn lớn hơn 0. Bước nhảy đang đi ngược hướng với điều kiện dừng. Muốn đếm ngược phải dùng <code>i -= 1</code>."},
+{"hoi": "Đoạn code dùng <code>break</code> in ra gì?", "code": "<span class=\"k\">for</span>&#160;i&#160;<span class=\"k\">in</span>&#160;<span class=\"f\">range</span>(1,&#160;10):<br>&#160;&#160;&#160;&#160;<span class=\"k\">if</span>&#160;i&#160;%&#160;4&#160;==&#160;0:<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class=\"k\">break</span><br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(i,&#160;end=<span class=\"s\">\" \"</span>)", "chon": ["1 2 3 4", "1 2 3 4 5 6 7 8 9", "1 2 3 5 6 7 8 9", "1 2 3"], "mono": [true, true, true, true], "dung": 3, "giai": "Các số 1, 2, 3 được in. Khi <code>i = 4</code>, điều kiện chia hết cho 4 đúng nên <code>break</code> thoát hẳn vòng lặp trước lệnh <code>print</code>. Không có số nào sau 4 được xét."},
+{"hoi": "Nếu thay <code>break</code> bằng <code>continue</code>, đoạn code in ra gì?", "code": "<span class=\"k\">for</span>&#160;i&#160;<span class=\"k\">in</span>&#160;<span class=\"f\">range</span>(1,&#160;10):<br>&#160;&#160;&#160;&#160;<span class=\"k\">if</span>&#160;i&#160;%&#160;4&#160;==&#160;0:<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class=\"k\">continue</span><br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(i,&#160;end=<span class=\"s\">\" \"</span>)", "chon": ["1 2 3", "1 2 3 5 6 7 9", "1 2 3 4", "2 3 5 6 7 9"], "mono": [true, true, true, true], "dung": 1, "giai": "<code>continue</code> chỉ bỏ phần còn lại của vòng hiện tại rồi sang vòng tiếp theo. Vì vậy chỉ 4 và 8 bị bỏ qua; vòng lặp vẫn chạy đến 9."},
+{"hoi": "Đoạn code <code>while True</code> dưới đây in ra gì?", "code": "i&#160;=&#160;1<br><span class=\"k\">while</span>&#160;<span class=\"k\">True</span>:<br>&#160;&#160;&#160;&#160;<span class=\"k\">if</span>&#160;i&#160;&gt;&#160;3:<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class=\"k\">break</span><br>&#160;&#160;&#160;&#160;<span class=\"f\">print</span>(i,&#160;end=<span class=\"s\">\" \"</span>)<br>&#160;&#160;&#160;&#160;i&#160;+=&#160;1", "chon": ["1 2 3 4", "Lặp vô hạn", "1 2 3", "Không in gì"], "mono": [true, false, true, false], "dung": 2, "giai": "<code>while True</code> cố ý lặp mãi, nhưng <code>i</code> tăng sau mỗi vòng. Chương trình in 1, 2, 3; khi <code>i</code> thành 4 thì gặp <code>break</code> và thoát."}
+]}};
+const de = Object.keys(DATA)[0];
+const $ = (id) => document.getElementById(id);
+const luu = (k) => "tn-b3-" + k;
+function tai(k) { try { return JSON.parse(localStorage.getItem(luu(k))) || { chon: {}, nop: false }; } catch (e) { return { chon: {}, nop: false }; } }
+function ghi(k, s) { try { localStorage.setItem(luu(k), JSON.stringify(s)); } catch (e) {} }
+let tt = tai(de);
+
+function ve() {
+  const d = DATA[de];
+  $("info").textContent = d.mo_ta + " Chọn một đáp án cho mỗi câu rồi bấm Nộp bài.";
+  $("ds").innerHTML = d.cau.map((q, i) => `
+<div class="q" id="q${i}"><div class="qh"><span class="qn">${i + 1}</span><div style="flex:1">
+<p class="qt">${q.hoi}</p>${q.code ? `<pre>${q.code}</pre>` : ""}
+<div class="opts">${q.chon.map((c, j) => `<button class="opt" data-i="${i}" data-j="${j}"><span class="l">${"ABCD"[j]}</span><span class="v ${q.mono[j] ? "m" : ""}">${c}</span></button>`).join("")}</div>
+<div class="giai">Đáp án <b>${"ABCD"[q.dung]}</b>. ${q.giai}</div></div></div></div>`).join("");
+  document.querySelectorAll(".opt").forEach((b) => b.onclick = () => {
+    if (tt.nop) return;
+    tt.chon[b.dataset.i] = +b.dataset.j;
+    ghi(de, tt);
+    capNhat();
+  });
+  $("khung").classList.remove("chi-sai");
+  $("loc").textContent = "Chỉ xem câu sai";
+  capNhat();
+}
+
+function capNhat() {
+  const d = DATA[de], n = d.cau.length, lam = Object.keys(tt.chon).length;
+  d.cau.forEach((q, i) => {
+    const el = $("q" + i);
+    el.classList.toggle("nop", tt.nop);
+    el.classList.toggle("dung", tt.nop && tt.chon[i] === q.dung);
+    el.classList.toggle("sai", tt.nop && tt.chon[i] !== q.dung);
+    el.querySelectorAll(".opt").forEach((b) => {
+      const j = +b.dataset.j;
+      b.classList.toggle("chon", tt.chon[i] === j);
+      b.classList.toggle("dap", tt.nop && j === q.dung);
+    });
+  });
+  $("dem").textContent = tt.nop ? `Đã nộp · đúng ${diemSo()}/${n} câu` : `Đã làm ${lam}/${n} câu`;
+  $("fill").style.width = (100 * lam / n) + "%";
+  $("nop").disabled = tt.nop;
+  $("khung").classList.toggle("nop-all", tt.nop);
+  const dg = $("diem");
+  dg.classList.toggle("hien", tt.nop);
+  if (tt.nop) {
+    const s = diemSo(), thang = Math.round(100 * s / n) / 10;
+    $("so").textContent = `${s}/${n}`;
+    $("chu").innerHTML = `<b>${thang.toString().replace(".", ",")} điểm</b><br>${s === n ? "Tuyệt vời, đúng hết!" : "Xem lại các câu viền đỏ: đáp án đúng tô xanh, có giải thích bên dưới."}`;
+  }
+}
+
+function diemSo() { return DATA[de].cau.filter((q, i) => tt.chon[i] === q.dung).length; }
+
+$("nop").onclick = () => {
+  const n = DATA[de].cau.length, lam = Object.keys(tt.chon).length;
+  if (lam < n && !confirm(`Còn ${n - lam} câu chưa làm. Vẫn nộp bài?`)) return;
+  tt.nop = true;
+  ghi(de, tt);
+  capNhat();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+$("lai").onclick = () => {
+  if (Object.keys(tt.chon).length && !tt.nop && !confirm("Xóa hết các lựa chọn và làm lại?")) return;
+  tt = { chon: {}, nop: false };
+  ghi(de, tt);
+  ve();
+  window.scrollTo({ top: 0 });
+};
+$("loc").onclick = () => {
+  const k = $("khung").classList.toggle("chi-sai");
+  $("loc").textContent = k ? "Xem tất cả" : "Chỉ xem câu sai";
+};
+ve();
+</script>
+</body>
+</html>
