@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài tập buổi 4 · Luyện đề ôn tập bằng hàm và list</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap">
+<style>
+:root { --navy: #0B3C49; --teal: #1F7A7A; --yel: #FFC83D; --bg: #F7F9F8; --card: #FDFEFD; --mint: #E5F0EE; --ink: #1C2B31; --muted: #5B6F75; --ok: #1E7A46; --okbg: #E3F2E9; --bad: #C2410C; --badbg: #FBEDE5; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 18px; line-height: 1.5; }
+header { background: var(--navy); color: #F7F9F8; padding: 28px 20px 0; }
+.wrap { max-width: 920px; margin: 0 auto; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.eb { color: var(--yel); font-weight: 700; letter-spacing: 0.12em; font-size: 14px; text-transform: uppercase; margin: 0; }
+h1 { margin: 6px 0 4px; font-size: 34px; line-height: 1.2; }
+header a { color: #BFD8D5; text-decoration: none; font-size: 16px; } header a:hover { color: #fff; }
+.meta { margin: 8px 0 0; color: #BFD8D5; font-size: 16px; } .meta a { color: var(--yel); font-weight: 700; }
+header { padding-bottom: 26px; }
+main { padding: 24px 20px 120px; }
+.info { color: var(--muted); margin: 0 0 18px; }
+.diem { display: none; background: var(--navy); color: #fff; border-radius: 20px; padding: 22px 26px; margin-bottom: 22px; align-items: center; gap: 22px; flex-wrap: wrap; }
+.diem.hien { display: flex; }
+.diem .so { font-size: 52px; font-weight: 800; color: var(--yel); line-height: 1; }
+.diem .chu { flex: 1; min-width: 200px; } .diem .chu b { font-size: 22px; }
+.q { background: var(--card); border-radius: 20px; padding: 22px 24px; margin-bottom: 16px; box-shadow: 0 4px 16px rgba(11, 60, 73, 0.06); border: 3px solid transparent; }
+.q.dung { border-color: var(--ok); } .q.sai { border-color: var(--bad); }
+.qh { display: flex; gap: 14px; align-items: flex-start; }
+.qn { flex: 0 0 auto; background: var(--mint); color: var(--navy); font-weight: 800; border-radius: 12px; padding: 2px 12px; font-size: 16px; margin-top: 2px; }
+.q.dung .qn { background: var(--ok); color: #fff; } .q.sai .qn { background: var(--bad); color: #fff; }
+.qt { margin: 0; font-weight: 600; } .qt code, .giai code { font-family: 'Roboto Mono', monospace; color: var(--teal); font-weight: 700; font-size: 0.95em; }
+.go { margin: 10px 0 0; color: var(--muted); font-size: 15px; } .go b { font-family: 'Roboto Mono', monospace; color: var(--navy); }
+pre { background: #0F2A33; color: #E8F1EF; border-radius: 14px; padding: 16px 20px; margin: 14px 0 0; overflow-x: auto; font-family: 'Roboto Mono', monospace; font-size: 16px; line-height: 1.6; white-space: normal; }
+pre .s { color: #FFC83D; } pre .f { color: #7FDCD0; } pre .c { color: #93A7AC; } pre .b { color: #FF9B7A; } pre .k { color: #F7A8C4; font-weight: 700; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+@media (max-width: 640px) { .opts { grid-template-columns: 1fr; } h1 { font-size: 26px; } }
+.opt { display: flex; gap: 12px; align-items: flex-start; text-align: left; background: var(--mint); border: 3px solid transparent; border-radius: 14px; padding: 10px 14px; font: inherit; color: var(--ink); cursor: pointer; }
+.opt:hover { border-color: #B8C7CB; }
+.opt .l { flex: 0 0 30px; height: 30px; border-radius: 50%; background: #fff; color: var(--navy); font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+.opt .v { padding-top: 2px; } .opt .v.m { font-family: 'Roboto Mono', monospace; font-size: 16px; padding-top: 3px; }
+.opt.chon { border-color: var(--navy); background: #fff; } .opt.chon .l { background: var(--navy); color: #fff; }
+.nop .opt { cursor: default; } .nop .opt:hover { border-color: transparent; }
+.nop .opt.chon { border-color: var(--bad); background: var(--badbg); } .nop .opt.chon .l { background: var(--bad); }
+.nop .opt.dap { border-color: var(--ok); background: var(--okbg); } .nop .opt.dap .l { background: var(--ok); color: #fff; }
+.giai { display: none; margin: 14px 0 0; background: #FFF6DC; border-radius: 12px; padding: 12px 16px; font-size: 16px; }
+.nop .giai { display: block; }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; box-shadow: 0 -6px 20px rgba(11, 60, 73, 0.1); padding: 12px 20px; }
+.bar .wrap { display: flex; align-items: center; gap: 16px; }
+.prog { flex: 1; } .prog p { margin: 0 0 6px; font-size: 15px; color: var(--muted); }
+.track { height: 10px; background: var(--mint); border-radius: 99px; overflow: hidden; } .fill { height: 100%; width: 0; background: var(--teal); border-radius: 99px; transition: width 0.2s; }
+.btn { border: 0; font: inherit; font-weight: 700; border-radius: 14px; padding: 12px 22px; cursor: pointer; }
+.btn.chinh { background: var(--yel); color: var(--navy); } .btn.phu { background: var(--mint); color: var(--navy); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.loc { display: none; } .nop-all .loc { display: inline-block; }
+.chi-sai .q.dung { display: none; }
+
+main { padding-bottom: 60px; }
+.q { padding: 26px 28px; margin-bottom: 22px; } .qh { align-items: center; flex-wrap: wrap; }
+h2 { flex: 1; margin: 0; font-size: 24px; line-height: 1.25; color: var(--navy); min-width: 200px; } .qn { margin: 0; white-space: nowrap; }
+h3 { font-size: 18px; color: var(--teal); margin: 22px 0 8px; letter-spacing: 0.02em; }
+.de { margin: 14px 0; } .quy { background: #FFF6DA; border-left: 4px solid var(--yel); padding: 10px 14px; border-radius: 0 10px 10px 0; }
+.nho { font-size: 16px; color: var(--muted); margin: 6px 0 10px; }
+code { font-family: 'Roboto Mono', monospace; color: var(--teal); font-weight: 700; font-size: 0.9em; }
+.cau { margin: 16px 0 0; } .ct { font-weight: 800; color: var(--navy); margin: 0 0 4px; } .cau ol { margin: 4px 0 0; padding-left: 26px; } .cau li { margin: 4px 0; } .cau p { margin: 4px 0; }
+.d { color: var(--muted); font-size: 15px; white-space: nowrap; } .luu { font-size: 16.5px; }
+table { width: 100%; border-collapse: collapse; border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+th { background: var(--navy); color: #F7F9F8; text-align: left; font-size: 15px; padding: 9px 14px; }
+td { font-size: 15.5px; padding: 8px 14px; background: #fff; vertical-align: top; } tr:nth-child(even) td { background: #EEF5F3; }
+td:first-child { font-weight: 700; color: var(--navy); white-space: nowrap; } table.vt td:first-child { text-align: center; width: 76px; } table.vt th:first-child { white-space: nowrap; }
+pre { white-space: pre; font-family: 'Roboto Mono', monospace; font-size: 14px; line-height: 1.5; background: #14242B; color: #E8F1EF; border-radius: 12px; padding: 14px 18px; overflow-x: auto; margin: 0 0 14px; }
+pre i { color: #8FB3AC; font-style: normal; } pre.ra { background: #fff; color: var(--ink); border: 2px solid var(--mint); }
+details { background: var(--mint); border-radius: 14px; margin-top: 10px; } summary { cursor: pointer; font-weight: 700; color: var(--navy); padding: 12px 18px; border-radius: 14px; }
+summary:focus-visible { outline: 3px solid var(--yel); }
+details ol { margin: 0; padding: 0 22px 10px 40px; } details li { margin: 6px 0; } details pre { margin: 0 18px 14px; }
+.vs { padding-left: 24px; } .vs li { margin: 6px 0; }
+.muc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; } .muc a { background: var(--mint); color: var(--navy); font-weight: 700; text-decoration: none; padding: 6px 14px; border-radius: 12px; font-size: 15px; }
+.muc a:hover, .muc a:focus-visible { background: var(--yel); }
+.cho pre { margin: 0 0 10px; }
+.bay { columns: 2; column-gap: 28px; padding-left: 22px; } .bay li { margin: 0 0 10px; break-inside: avoid; }
+@media (max-width: 720px) { .bay { columns: 1; } td:first-child { white-space: normal; } }
+</style></head>
+<body>
+<header><div class="wrap">
+<div class="top"><div><p class="eb">Bài tập về nhà · Buổi 4</p><h1>Luyện đề ôn tập bằng hàm và list</h1></div><a href="../../">← Về mục lục</a></div>
+<p class="meta">6 đề · mỗi đề 3 câu, 10 điểm · khoảng 45 phút một đề</p>
+</div></header>
+<main><div class="wrap">
+<div class="info"><p>Các đề cùng khuôn với đề ôn tập cuối kỳ, nhưng chỉ dùng những gì đã học: <b>biến, if, vòng lặp, hàm, list</b>.
+Chưa dùng lớp: mỗi bản ghi là <b>một list</b>, cả danh sách là <b>list của list</b> như bài quản lý học sinh trên lớp.
+Làm lần lượt từ đề 1, đề 6 khó nhất. Tên tệp: <code>STT_Tensv_masv.py</code> (không dấu, không khoảng trắng).</p></div>
+<nav class="muc" aria-label="Các đề"><a href="#de-0">Đề 1</a><a href="#de-1">Đề 2</a><a href="#de-2">Đề 3</a><a href="#de-3">Đề 4</a><a href="#de-4">Đề 5</a><a href="#de-5">Đề 6</a><a href="#bay">Chỗ hay mất điểm</a></nav>
+<article class="q" id="cho-san"><div class="qh"><span class="qn">Cho sẵn</span><h2>Ba lệnh mới dùng trong mọi đề</h2></div>
+<p class="nho">Chưa học trên lớp nên đề cho sẵn: chép đúng cách dùng là đủ. Dòng <code>import random</code> đặt ở đầu tệp.</p>
+<div class="cho"><pre>import random
+
+print(random.randint(1, 6))           <i>    # số nguyên từ 1 đến 6, có cả 1 và 6</i>
+print(random.choice(["Kéo", "Búa", "Bao"]))<i>  # một phần tử bất kỳ của list</i>
+print("12".isdigit(), "-3".isdigit(), "abc".isdigit())</pre><div><p class="nho">Một lần chạy in ra (số ngẫu nhiên nên lần khác sẽ khác):</p><pre class="ra">3
+Kéo
+True False False</pre></div></div>
+<table class=""><thead><tr><th>Lệnh</th><th>Dùng để</th></tr></thead><tbody><tr><td><code>random.randint(a, b)</code></td><td>sinh số nguyên ngẫu nhiên từ a đến b, <b>có cả a và b</b></td></tr><tr><td><code>random.choice(ds)</code></td><td>lấy ngẫu nhiên một phần tử của list <code>ds</code></td></tr><tr><td><code>s.isdigit()</code></td><td><code>True</code> nếu chuỗi <code>s</code> khác rỗng và toàn chữ số. <code>"-3"</code> và <code>"abc"</code> cho <code>False</code>, nên kiểm tra trước khi <code>int(s)</code></td></tr></tbody></table>
+</article>
+<article class="q" id="de-0">
+<div class="qh"><span class="qn">Đề 01</span><h2>Theo dõi học sinh cần phụ đạo</h2></div>
+<p class="de">Giáo viên chủ nhiệm cần biết học sinh nào cần phụ đạo. Dữ liệu được sinh ngẫu nhiên để mô phỏng.</p>
+<p class="de">Mỗi học sinh lưu bằng <b>một list 5 phần tử</b>, đúng thứ tự sau. Cả danh sách là list của các list đó.</p>
+<table class="vt"><thead><tr><th>Vị trí</th><th>Tên</th><th>Ý nghĩa</th><th>Giá trị</th></tr></thead><tbody><tr><td>0</td><td><code>ma_hs</code></td><td>Mã học sinh</td><td>HS1, HS2, …</td></tr><tr><td>1</td><td><code>lop</code></td><td>Lớp học</td><td>chọn từ 10A1, 10A2, 10A3</td></tr><tr><td>2</td><td><code>toan</code></td><td>Điểm Toán</td><td>số nguyên từ 0 đến 10 điểm</td></tr><tr><td>3</td><td><code>van</code></td><td>Điểm Văn</td><td>số nguyên từ 0 đến 10 điểm</td></tr><tr><td>4</td><td><code>vang</code></td><td>Số buổi vắng</td><td>số nguyên từ 0 đến 5 buổi</td></tr></tbody></table>
+<p class="de quy">Học sinh <b>cần phụ đạo</b> khi điểm trung bình hai môn (Toán + Văn) / 2 dưới 5 <b>hoặc</b> vắng từ 3 buổi trở lên.</p>
+<div class="cau"><p class="ct">Câu 1 (3 điểm). Hàm cho một học sinh</p><ol>
+<li>Viết hàm <code>tao_hs(ma_hs, lop, toan, van, vang)</code> trả về list theo đúng thứ tự ở bảng trên. <span class="d">(1 điểm)</span></li>
+<li>Viết hàm <code>hien_thi(hs)</code> in đầy đủ thông tin một học sinh trên một dòng, kèm đơn vị điểm, điểm, buổi. <span class="d">(1 điểm)</span></li>
+<li>Viết hàm <code>can_phu_dao(hs)</code> trả về <code>True</code> nếu điểm trung bình hai môn dưới 5 hoặc <code>vang &gt;= 3</code>, ngược lại trả về <code>False</code>. <span class="d">(1 điểm)</span></li></ol></div>
+<div class="cau"><p class="ct">Câu 2 (4 điểm). Sinh và xử lý danh sách</p><ol>
+<li>Viết hàm <code>tao_ds(n)</code> sinh danh sách n học sinh. Mã tạo lần lượt từ HS1. Chọn ngẫu nhiên <code>lop</code> từ danh sách đã cho. Dùng <code>random</code> sinh các giá trị số trong khoảng quy định, <b>bao gồm cả hai đầu mút</b>. <span class="d">(2 điểm)</span></li>
+<li>Viết hàm <code>xuat_ds(ds)</code> hiển thị danh sách bằng cách gọi <code>hien_thi</code> cho từng phần tử. <span class="d">(1 điểm)</span></li>
+<li>Viết hàm <code>dem_phu_dao(ds)</code> trả về số học sinh cần phụ đạo bằng cách gọi <code>can_phu_dao</code> cho từng phần tử. <span class="d">(1 điểm)</span></li></ol></div>
+<div class="cau"><p class="ct">Câu 3 (3 điểm). Chương trình menu</p>
+<p>Tạo menu lặp đến khi chọn thoát. Mỗi thao tác gọi hàm đã viết.</p>
+<ol><li>Sinh ngẫu nhiên danh sách (hỏi số lượng).</li><li>Hiển thị danh sách.</li><li>Số học sinh cần phụ đạo.</li><li>Thoát.</li></ol>
+<p class="luu"><b>Lưu ý:</b> thông báo nếu chưa tạo danh sách mà chọn 2 hoặc 3. Số lượng nhập không phải số nguyên dương thì báo và hỏi lại. Lựa chọn ngoài 1 đến 4 thì báo không hợp lệ. Sinh lại thì thay danh sách cũ.</p></div>
+<details><summary>Gợi ý</summary><ol><li><code>can_phu_dao</code> cần ba vị trí: <code>toan = hs[2]</code>, <code>van = hs[3]</code>, <code>vang = hs[4]</code>.</li><li>Điểm trung bình là <code>(toan + van) / 2</code>, nhớ có ngoặc. “Dưới 5” là <code>&lt; 5</code>, “từ 3 buổi trở lên” là <code>&gt;= 3</code>.</li><li>Menu: xét <code>4</code> và <code>1</code> trước (không cần danh sách), rồi loại lựa chọn sai, cuối cùng mới kiểm tra <code>len(ds) == 0</code>.</li></ol></details>
+<details><summary>Khung chương trình (chỉ có tên hàm, tự viết phần thân)</summary><pre>import random
+
+LOP = ["10A1", "10A2", "10A3"]
+
+
+def tao_hs(ma_hs, lop, toan, van, vang):
+<i>    # Câu 1.1: trả về list theo đúng thứ tự của đề</i>
+    pass
+
+
+def hien_thi(hs):
+<i>    # Câu 1.2: in đủ thông tin trên một dòng, kèm đơn vị</i>
+    pass
+
+
+def can_phu_dao(hs):
+<i>    # Câu 1.3: trả về True nếu điểm trung bình hai môn dưới 5 hoặc vang &gt;= 3, ngược lại trả về False</i>
+    pass
+
+
+def tao_ds(n):
+<i>    # Câu 2.1: mã từ HS1, random.choice, random.randint</i>
+    pass
+
+
+def xuat_ds(ds):
+<i>    # Câu 2.2: gọi hien_thi cho từng phần tử</i>
+    pass
+
+
+def dem_phu_dao(ds):
+<i>    # Câu 2.3: đếm bằng cách gọi can_phu_dao</i>
+    pass
+
+
+def nhap_so_luong():
+<i>    # Câu 3: hỏi lại đến khi là số nguyên dương (dùng isdigit)</i>
+    pass
+
+
+def menu():
+<i>    # Câu 3: lặp đến khi chọn 4, xử lý các lưu ý của đề</i>
+    pass
+
+
+menu()</pre></details>
+<h3>Tự kiểm tra trước khi nộp</h3>
+<p class="nho">Chạy menu và gõ lần lượt từ trên xuống. Lời in ra có thể khác, nhưng chương trình phải làm đúng như cột bên phải và <b>không bao giờ dừng vì lỗi</b>.</p>
+<table class=""><thead><tr><th>Gõ</th><th>Phải thấy</th></tr></thead><tbody><tr><td>2 (lúc chưa sinh)</td><td>Chưa có danh sách, chọn 1 trước</td></tr><tr><td>9</td><td>Lựa chọn không hợp lệ</td></tr><tr><td>1, rồi gõ abc, 0, -3, 5</td><td>báo nhập sai 3 lần, rồi: Đã tạo 5 học sinh</td></tr><tr><td>2</td><td>5 dòng, mã HS1 đến HS5, có đơn vị</td></tr><tr><td>3</td><td>Số học sinh cần phụ đạo: một con số</td></tr><tr><td>1, rồi gõ 2, rồi chọn 2</td><td>chỉ còn 2 dòng HS1, HS2: danh sách cũ đã bị thay</td></tr><tr><td>4</td><td>Tạm biệt, chương trình dừng</td></tr></tbody></table>
+</article><article class="q" id="de-1">
+<div class="qh"><span class="qn">Đề 02</span><h2>Theo dõi chỗ ngồi thư viện</h2></div>
+<p class="de">Thư viện cần theo dõi mức sử dụng chỗ ngồi theo từng khu vực. Dữ liệu được sinh ngẫu nhiên để mô phỏng.</p>
+<p class="de">Mỗi bản ghi lưu bằng <b>một list 5 phần tử</b>, đúng thứ tự sau. Cả danh sách là list của các list đó.</p>
+<table class="vt"><thead><tr><th>Vị trí</th><th>Tên</th><th>Ý nghĩa</th><th>Giá trị</th></tr></thead><tbody><tr><td>0</td><td><code>ma_bg</code></td><td>Mã bản ghi</td><td>TV1, TV2, …</td></tr><tr><td>1</td><td><code>khu_vuc</code></td><td>Khu vực</td><td>chọn từ Phòng đọc, Khu tự học, Khu làm việc nhóm</td></tr><tr><td>2</td><td><code>ghe_dang_dung</code></td><td>Số ghế đang sử dụng</td><td>số nguyên từ 0 đến 60 ghế</td></tr><tr><td>3</td><td><code>luot_vao</code></td><td>Số lượt vào trong giờ</td><td>số nguyên từ 0 đến 100 lượt</td></tr><tr><td>4</td><td><code>phut_cho</code></td><td>Thời gian chờ trung bình</td><td>số nguyên từ 0 đến 30 phút</td></tr></tbody></table>
+<p class="de quy">Khu vực <b>cần hỗ trợ</b> khi có từ 50 ghế đang sử dụng trở lên <b>hoặc</b> thời gian chờ từ 15 phút trở lên.</p>
+<div class="cau"><p class="ct">Câu 1 (3 điểm). Hàm cho một bản ghi</p><ol>
+<li>Viết hàm <code>tao_bg(ma_bg, khu_vuc, ghe_dang_dung, luot_vao, phut_cho)</code> trả về list theo đúng thứ tự ở bảng trên. <span class="d">(1 điểm)</span></li>
+<li>Viết hàm <code>hien_thi(bg)</code> in đầy đủ thông tin một bản ghi trên một dòng, kèm đơn vị ghế, lượt, phút. <span class="d">(1 điểm)</span></li>
+<li>Viết hàm <code>can_ho_tro(bg)</code> trả về <code>True</code> nếu <code>ghe_dang_dung &gt;= 50</code> hoặc <code>phut_cho &gt;= 15</code>, ngược lại trả về <code>False</code>. <span class="d">(1 điểm)</span></li></ol></div>
+<div class="cau"><p class="ct">Câu 2 (4 điểm). Sinh và xử lý danh sách</p><ol>
+<li>Viết hàm <code>tao_ds(n)</code> sinh danh sách n bản ghi. Mã tạo lần lượt từ TV1. Chọn ngẫu nhiên <code>khu_vuc</code> từ danh sách đã cho. Dùng <code>random</code> sinh các giá trị số trong khoảng quy định, <b>bao gồm cả hai đầu mút</b>. <span class="d">(2 điểm)</span></li>
+<li>Viết hàm <code>xuat_ds(ds)</code> hiển thị danh sách bằng cách gọi <code>hien_thi</code> cho từng phần tử. <span class="d">(1 điểm)</span></li>
+<li>Viết hàm <code>dem_ho_tro(ds)</code> trả về số bản ghi cần hỗ trợ bằng cách gọi <code>can_ho_tro</code> cho từng phần tử. <span class="d">(1 điểm)</span></li></ol></div>
+<div class="cau"><p class="ct">Câu 3 (3 điểm). Chương trình menu</p>
+<p>Tạo menu lặp đến khi chọn thoát. Mỗi thao tác gọi hàm đã viết.</p>
+<ol><li>Sinh ngẫu nhiên danh sách (hỏi số lượng).</li><li>Hiển thị danh sách.</li><li>Số bản ghi cần hỗ trợ.</li><li>Thoát.</li></ol>
+<p class="luu"><b>Lưu ý:</b> thông báo nếu chưa tạo danh sách mà chọn 2 hoặc 3. Số lượng nhập không phải số nguyên dương thì báo và hỏi lại. Lựa chọn ngoài 1 đến 4 thì báo không hợp lệ. Sinh lại thì thay danh sách cũ.</p></div>
+<details><summary>Gợi ý</summary><ol><li><code>can_ho_tro</code> chỉ cần hai vị trí: <code>ghe_dang_dung = bg[2]</code>, <code>phut_cho = bg[4]</code>. Vị trí 3 (<code>luot_vao</code>) không dùng.</li><li>“Từ 50 trở lên” là <code>&gt;= 50</code>, “hoặc” là <code>or</code>.</li><li>Câu 2.3: <code>so = 0</code> trước vòng lặp, mỗi bản ghi <code>if can_ho_tro(bg):</code> thì <code>so += 1</code>, hết vòng lặp mới <code>return so</code>.</li></ol></details>
+<details><summary>Khung chương trình (chỉ có tên hàm, tự viết phần thân)</summary><pre>import random
+
+KHU_VUC = ["Phòng đọc", "Khu tự học", "Khu làm việc nhóm"]
+
+
+def tao_bg(ma_bg, khu_vuc, ghe_dang_dung, luot_vao, phut_cho):
+<i>    # Câu 1.1: trả về list theo đúng thứ tự của đề</i>
+    pass
+
+
+def hien_thi(bg):
+<i>    # Câu 1.2: in đủ thông tin trên một dòng, kèm đơn vị</i>
+    pass
+
+
+def can_ho_tro(bg):
+<i>    # Câu 1.3: trả về True nếu ghe_dang_dung &gt;= 50 hoặc phut_cho &gt;= 15, ngược lại trả về False</i>
+    pass
+
+
+def tao_ds(n):
+<i>    # Câu 2.1: mã từ TV1, random.choice, random.randint</i>
+    pass
+
+
+def xuat_ds(ds):
+<i>    # Câu 2.2: gọi hien_thi cho từng phần tử</i>
+    pass
+
+
+def dem_ho_tro(ds):
+<i>    # Câu 2.3: đếm bằng cách gọi can_ho_tro</i>
+    pass
+
+
+def nhap_so_luong():
+<i>    # Câu 3: hỏi lại đến khi là số nguyên dương (dùng isdigit)</i>
+    pass
+
+
+def menu():
+<i>    # Câu 3: lặp đến khi chọn 4, xử lý các lưu ý của đề</i>
+    pass
+
+
+menu()</pre></details>
+<h3>Tự kiểm tra trước khi nộp</h3>
+<p class="nho">Chạy menu và gõ lần lượt từ trên xuống. Lời in ra có thể khác, nhưng chương trình phải làm đúng như cột bên phải và <b>không bao giờ dừng vì lỗi</b>.</p>
+<table class=""><thead><tr><th>Gõ</th><th>Phải thấy</th></tr></thead><tbody><tr><td>2 (lúc chưa sinh)</td><td>Chưa có danh sách, chọn 1 trước</td></tr><tr><td>9</td><td>Lựa chọn không hợp lệ</td></tr><tr><td>1, rồi gõ abc, 0, -3, 5</td><td>báo nhập sai 3 lần, rồi: Đã tạo 5 bản ghi</td></tr><tr><td>2</td><td>5 dòng, mã TV1 đến TV5, có đơn vị</td></tr><tr><td>3</td><td>Số bản ghi cần hỗ trợ: một con số</td></tr><tr><td>1, rồi gõ 2, rồi chọn 2</td><td>chỉ còn 2 dòng TV1, TV2: danh sách cũ đã bị thay</td></tr><tr><td>4</td><td>Tạm biệt, chương trình dừng</td></tr></tbody></table>
+</article><article class="q" id="de-2">
+<div class="qh"><span class="qn">Đề 03</span><h2>Tính phí gửi xe</h2></div>
+<p class="de">Bãi xe của trường cần tính phí cho từng lượt gửi. Dữ liệu được sinh ngẫu nhiên để mô phỏng.</p>
+<p class="de">Mỗi lượt gửi lưu bằng <b>một list 4 phần tử</b>, đúng thứ tự sau. Cả danh sách là list của các list đó.</p>
+<table class="vt"><thead><tr><th>Vị trí</th><th>Tên</th><th>Ý nghĩa</th><th>Giá trị</th></tr></thead><tbody><tr><td>0</td><td><code>ma_luot</code></td><td>Mã lượt gửi</td><td>GX1, GX2, …</td></tr><tr><td>1</td><td><code>loai_xe</code></td><td>Loại xe</td><td>chọn từ Xe đạp, Xe máy, Ô tô</td></tr><tr><td>2</td><td><code>so_gio</code></td><td>Số giờ gửi</td><td>số nguyên từ 1 đến 12 giờ</td></tr><tr><td>3</td><td><code>don_gia</code></td><td>Đơn giá mỗi giờ</td><td>chọn từ 3000, 5000, 10000, 15000</td></tr></tbody></table>
+<p class="de quy">Tiền gửi của một lượt = số giờ gửi × đơn giá. Tiền gửi <b>không lưu trong list</b>, mỗi khi cần thì gọi hàm để tính.</p>
+<div class="cau"><p class="ct">Câu 1 (3 điểm). Hàm cho một lượt gửi</p><ol>
+<li>Viết hàm <code>tao_lg(ma_luot, loai_xe, so_gio, don_gia)</code> trả về list theo đúng thứ tự ở bảng trên. <span class="d">(1 điểm)</span></li>
+<li>Viết hàm <code>hien_thi(lg)</code> in đầy đủ thông tin một lượt gửi trên một dòng, kèm đơn vị giờ, đồng/giờ, và số tiền. <span class="d">(1 điểm)</span></li>
+<li>Viết hàm <code>tien_gui(lg)</code> trả về số tiền gửi của lượt đó: <code>so_gio * don_gia</code>. <span class="d">(1 điểm)</span></li></ol></div>
+<div class="cau"><p class="ct">Câu 2 (4 điểm). Sinh và xử lý danh sách</p><ol>
+<li>Viết hàm <code>tao_ds(n)</code> sinh danh sách n lượt gửi. Mã tạo lần lượt từ GX1. Chọn ngẫu nhiên <code>loai_xe</code> từ danh sách đã cho. Dùng <code>random</code> sinh các giá trị số trong khoảng quy định, <b>bao gồm cả hai đầu mút</b>. <span class="d">(2 điểm)</span></li>
+<li>Viết hàm <code>xuat_ds(ds)</code> hiển thị danh sách bằng cách gọi <code>hien_thi</code> cho từng phần tử. <span class="d">(1 điểm)</span></li>
+<li>Viết hàm <code>tong_tien(ds)</code> trả về tổng tiền gửi của cả danh sách bằng cách gọi <code>tien_gui</code> cho từng phần tử. <span class="d">(1 điểm)</span></li></ol></div>
+<div class="cau"><p class="ct">Câu 3 (3 điểm). Chương trình menu</p>
+<p>Tạo menu lặp đến khi chọn thoát. Mỗi thao tác gọi hàm đã viết.</p>
+<ol><li>Sinh ngẫu nhiên danh sách (hỏi số lượng).</li><li>Hiển thị danh sách.</li><li>Tổng tiền gửi.</li><li>Thoát.</li></ol>
+<p class="luu"><b>Lưu ý:</b> thông báo nếu chưa tạo danh sách mà chọn 2 hoặc 3. Số lượng nhập không phải số nguyên dương thì báo và hỏi lại. Lựa chọn ngoài 1 đến 4 thì báo không hợp lệ. Sinh lại thì thay danh sách cũ.</p></div>
+<details><summary>Gợi ý</summary><ol><li>Đơn giá không phải khoảng số mà là chọn trong list: khai báo <code>DON_GIA = [3000, 5000, 10000, 15000]</code> rồi <code>random.choice(DON_GIA)</code>.</li><li>Tiền gửi <b>không</b> là phần tử của list. <code>hien_thi</code> gọi <code>tien_gui(lg)</code> để in tiền.</li><li>Câu 2.3 cộng dồn: <code>tong = 0</code>, rồi <code>tong += tien_gui(lg)</code> cho từng lượt.</li></ol></details>
+<details><summary>Khung chương trình (chỉ có tên hàm, tự viết phần thân)</summary><pre>import random
+
+LOAI_XE = ["Xe đạp", "Xe máy", "Ô tô"]
+DON_GIA = [3000, 5000, 10000, 15000]
+
+
+def tao_lg(ma_luot, loai_xe, so_gio, don_gia):
+<i>    # Câu 1.1: trả về list theo đúng thứ tự của đề</i>
+    pass
+
+
+def hien_thi(lg):
+<i>    # Câu 1.2: in đủ thông tin trên một dòng, kèm đơn vị</i>
+    pass
+
+
+def tien_gui(lg):
+<i>    # Câu 1.3: trả về số tiền gửi của lượt đó: so_gio * don_gia</i>
+    pass
+
+
+def tao_ds(n):
+<i>    # Câu 2.1: mã từ GX1, random.choice, random.randint</i>
+    pass
+
+
+def xuat_ds(ds):
+<i>    # Câu 2.2: gọi hien_thi cho từng phần tử</i>
+    pass
+
+
+def tong_tien(ds):
+<i>    # Câu 2.3: cộng dồn bằng cách gọi tien_gui</i>
+    pass
+
+
+def nhap_so_luong():
+<i>    # Câu 3: hỏi lại đến khi là số nguyên dương (dùng isdigit)</i>
+    pass
+
+
+def menu():
+<i>    # Câu 3: lặp đến khi chọn 4, xử lý các lưu ý của đề</i>
+    pass
+
+
+menu()</pre></details>
+<h3>Tự kiểm tra trước khi nộp</h3>
+<p class="nho">Chạy menu và gõ lần lượt từ trên xuống. Lời in ra có thể khác, nhưng chương trình phải làm đúng như cột bên phải và <b>không bao giờ dừng vì lỗi</b>.</p>
+<table class=""><thead><tr><th>Gõ</th><th>Phải thấy</th></tr></thead><tbody><tr><td>2 (lúc chưa sinh)</td><td>Chưa có danh sách, chọn 1 trước</td></tr><tr><td>9</td><td>Lựa chọn không hợp lệ</td></tr><tr><td>1, rồi gõ abc, 0, -3, 5</td><td>báo nhập sai 3 lần, rồi: Đã tạo 5 lượt gửi</td></tr><tr><td>2</td><td>5 dòng, mã GX1 đến GX5, có đơn vị</td></tr><tr><td>3</td><td>Tổng tiền gửi: một con số</td></tr><tr><td>1, rồi gõ 2, rồi chọn 2</td><td>chỉ còn 2 dòng GX1, GX2: danh sách cũ đã bị thay</td></tr><tr><td>4</td><td>Tạm biệt, chương trình dừng</td></tr></tbody></table>
+</article><article class="q" id="de-3">
+<div class="qh"><span class="qn">Đề 04</span><h2>Theo dõi tồn kho học cụ</h2></div>
+<p class="de">Cửa hàng học cụ cần biết mặt hàng nào sắp hết mà vẫn bán chạy. Dữ liệu được sinh ngẫu nhiên để mô phỏng.</p>
+<p class="de">Mỗi mặt hàng lưu bằng <b>một list 5 phần tử</b>, đúng thứ tự sau. Cả danh sách là list của các list đó.</p>
+<table class="vt"><thead><tr><th>Vị trí</th><th>Tên</th><th>Ý nghĩa</th><th>Giá trị</th></tr></thead><tbody><tr><td>0</td><td><code>ma_hang</code></td><td>Mã hàng</td><td>HC1, HC2, …</td></tr><tr><td>1</td><td><code>nhom_hang</code></td><td>Nhóm hàng</td><td>chọn từ Văn phòng phẩm, Dụng cụ vẽ, Phụ kiện học tập</td></tr><tr><td>2</td><td><code>so_luong_ton</code></td><td>Số lượng tồn kho</td><td>số nguyên từ 0 đến 80 sản phẩm</td></tr><tr><td>3</td><td><code>ban_7_ngay</code></td><td>Số lượng bán trong 7 ngày</td><td>số nguyên từ 0 đến 60 sản phẩm</td></tr><tr><td>4</td><td><code>ngay_cho</code></td><td>Số ngày chờ nhập hàng</td><td>số nguyên từ 1 đến 14 ngày</td></tr></tbody></table>
+<p class="de quy">Mặt hàng <b>cần nhập thêm</b> khi tồn kho không quá 10 sản phẩm <b>và</b> bán từ 15 sản phẩm trở lên trong 7 ngày.</p>
+<div class="cau"><p class="ct">Câu 1 (3 điểm). Hàm cho một mặt hàng</p><ol>
+<li>Viết hàm <code>tao_mh(ma_hang, nhom_hang, so_luong_ton, ban_7_ngay, ngay_cho)</code> trả về list theo đúng thứ tự ở bảng trên. <span class="d">(1 điểm)</span></li>
+<li>Viết hàm <code>hien_thi(mh)</code> in đầy đủ thông tin một mặt hàng trên một dòng, kèm đơn vị sản phẩm, sản phẩm, ngày. <span class="d">(1 điểm)</span></li>
+<li>Viết hàm <code>can_nhap_them(mh)</code> trả về <code>True</code> nếu <code>so_luong_ton &lt;= 10</code> và <code>ban_7_ngay &gt;= 15</code>, ngược lại trả về <code>False</code>. <span class="d">(1 điểm)</span></li></ol></div>
+<div class="cau"><p class="ct">Câu 2 (4 điểm). Sinh và xử lý danh sách</p><ol>
+<li>Viết hàm <code>tao_ds(n)</code> sinh danh sách n mặt hàng. Mã tạo lần lượt từ HC1. Chọn ngẫu nhiên <code>nhom_hang</code> từ danh sách đã cho. Dùng <code>random</code> sinh các giá trị số trong khoảng quy định, <b>bao gồm cả hai đầu mút</b>. <span class="d">(2 điểm)</span></li>
+<li>Viết hàm <code>xuat_ds(ds)</code> hiển thị danh sách bằng cách gọi <code>hien_thi</code> cho từng phần tử. <span class="d">(1 điểm)</span></li>
+<li>Viết hàm <code>dem_nhap_them(ds)</code> trả về số mặt hàng cần nhập thêm bằng cách gọi <code>can_nhap_them</code> cho từng phần tử. <span class="d">(1 điểm)</span></li></ol></div>
+<div class="cau"><p class="ct">Câu 3 (3 điểm). Chương trình menu</p>
+<p>Tạo menu lặp đến khi chọn thoát. Mỗi thao tác gọi hàm đã viết.</p>
+<ol><li>Sinh ngẫu nhiên danh sách (hỏi số lượng).</li><li>Hiển thị danh sách.</li><li>Số mặt hàng cần nhập thêm.</li><li>Thoát.</li></ol>
+<p class="luu"><b>Lưu ý:</b> thông báo nếu chưa tạo danh sách mà chọn 2 hoặc 3. Số lượng nhập không phải số nguyên dương thì báo và hỏi lại. Lựa chọn ngoài 1 đến 4 thì báo không hợp lệ. Sinh lại thì thay danh sách cũ.</p></div>
+<details><summary>Gợi ý</summary><ol><li>“Không quá 10” là <code>&lt;= 10</code>, “và” là <code>and</code>: cả hai điều kiện cùng đúng mới cần nhập.</li><li><code>ngay_cho</code> sinh từ <b>1</b> đến 14, không phải từ 0.</li><li>Thử tay: tồn 8, bán 20 thì cần nhập; tồn 8, bán 10 thì không; tồn 30, bán 50 cũng không.</li></ol></details>
+<details><summary>Khung chương trình (chỉ có tên hàm, tự viết phần thân)</summary><pre>import random
+
+NHOM_HANG = ["Văn phòng phẩm", "Dụng cụ vẽ", "Phụ kiện học tập"]
+
+
+def tao_mh(ma_hang, nhom_hang, so_luong_ton, ban_7_ngay, ngay_cho):
+<i>    # Câu 1.1: trả về list theo đúng thứ tự của đề</i>
+    pass
+
+
+def hien_thi(mh):
+<i>    # Câu 1.2: in đủ thông tin trên một dòng, kèm đơn vị</i>
+    pass
+
+
+def can_nhap_them(mh):
+<i>    # Câu 1.3: trả về True nếu so_luong_ton &lt;= 10 và ban_7_ngay &gt;= 15, ngược lại trả về False</i>
+    pass
+
+
+def tao_ds(n):
+<i>    # Câu 2.1: mã từ HC1, random.choice, random.randint</i>
+    pass
+
+
+def xuat_ds(ds):
+<i>    # Câu 2.2: gọi hien_thi cho từng phần tử</i>
+    pass
+
+
+def dem_nhap_them(ds):
+<i>    # Câu 2.3: đếm bằng cách gọi can_nhap_them</i>
+    pass
+
+
+def nhap_so_luong():
+<i>    # Câu 3: hỏi lại đến khi là số nguyên dương (dùng isdigit)</i>
+    pass
+
+
+def menu():
+<i>    # Câu 3: lặp đến khi chọn 4, xử lý các lưu ý của đề</i>
+    pass
+
+
+menu()</pre></details>
+<h3>Tự kiểm tra trước khi nộp</h3>
+<p class="nho">Chạy menu và gõ lần lượt từ trên xuống. Lời in ra có thể khác, nhưng chương trình phải làm đúng như cột bên phải và <b>không bao giờ dừng vì lỗi</b>.</p>
+<table class=""><thead><tr><th>Gõ</th><th>Phải thấy</th></tr></thead><tbody><tr><td>2 (lúc chưa sinh)</td><td>Chưa có danh sách, chọn 1 trước</td></tr><tr><td>9</td><td>Lựa chọn không hợp lệ</td></tr><tr><td>1, rồi gõ abc, 0, -3, 5</td><td>báo nhập sai 3 lần, rồi: Đã tạo 5 mặt hàng</td></tr><tr><td>2</td><td>5 dòng, mã HC1 đến HC5, có đơn vị</td></tr><tr><td>3</td><td>Số mặt hàng cần nhập thêm: một con số</td></tr><tr><td>1, rồi gõ 2, rồi chọn 2</td><td>chỉ còn 2 dòng HC1, HC2: danh sách cũ đã bị thay</td></tr><tr><td>4</td><td>Tạm biệt, chương trình dừng</td></tr></tbody></table>
+</article><article class="q" id="de-4">
+<div class="qh"><span class="qn">Đề 05</span><h2>Doanh thu căng tin</h2></div>
+<p class="de">Căng tin trường cần tính tiền từng đơn và doanh thu cả buổi. Dữ liệu được sinh ngẫu nhiên để mô phỏng.</p>
+<p class="de">Mỗi đơn hàng lưu bằng <b>một list 4 phần tử</b>, đúng thứ tự sau. Cả danh sách là list của các list đó.</p>
+<table class="vt"><thead><tr><th>Vị trí</th><th>Tên</th><th>Ý nghĩa</th><th>Giá trị</th></tr></thead><tbody><tr><td>0</td><td><code>ma_don</code></td><td>Mã đơn</td><td>DH1, DH2, …</td></tr><tr><td>1</td><td><code>mon</code></td><td>Món</td><td>chọn từ Cơm gà, Bún bò, Bánh mì</td></tr><tr><td>2</td><td><code>so_phan</code></td><td>Số phần đặt</td><td>số nguyên từ 1 đến 5 phần</td></tr><tr><td>3</td><td><code>don_gia</code></td><td>Giá mỗi phần</td><td>chọn từ 15000, 20000, 25000, 30000</td></tr></tbody></table>
+<p class="de quy">Thành tiền của một đơn = số phần × đơn giá. Thành tiền <b>không lưu trong list</b>, mỗi khi cần thì gọi hàm để tính.</p>
+<div class="cau"><p class="ct">Câu 1 (3 điểm). Hàm cho một đơn hàng</p><ol>
+<li>Viết hàm <code>tao_dh(ma_don, mon, so_phan, don_gia)</code> trả về list theo đúng thứ tự ở bảng trên. <span class="d">(1 điểm)</span></li>
+<li>Viết hàm <code>hien_thi(dh)</code> in đầy đủ thông tin một đơn hàng trên một dòng, kèm đơn vị phần, đồng/phần, và số tiền. <span class="d">(1 điểm)</span></li>
+<li>Viết hàm <code>thanh_tien(dh)</code> trả về thành tiền của đơn đó: <code>so_phan * don_gia</code>. <span class="d">(1 điểm)</span></li></ol></div>
+<div class="cau"><p class="ct">Câu 2 (4 điểm). Sinh và xử lý danh sách</p><ol>
+<li>Viết hàm <code>tao_ds(n)</code> sinh danh sách n đơn hàng. Mã tạo lần lượt từ DH1. Chọn ngẫu nhiên <code>mon</code> từ danh sách đã cho. Dùng <code>random</code> sinh các giá trị số trong khoảng quy định, <b>bao gồm cả hai đầu mút</b>. <span class="d">(2 điểm)</span></li>
+<li>Viết hàm <code>xuat_ds(ds)</code> hiển thị danh sách bằng cách gọi <code>hien_thi</code> cho từng phần tử. <span class="d">(1 điểm)</span></li>
+<li>Viết hàm <code>doanh_thu(ds)</code> trả về tổng thành tiền của cả danh sách bằng cách gọi <code>thanh_tien</code> cho từng phần tử. <span class="d">(1 điểm)</span></li></ol></div>
+<div class="cau"><p class="ct">Câu 3 (3 điểm). Chương trình menu</p>
+<p>Tạo menu lặp đến khi chọn thoát. Mỗi thao tác gọi hàm đã viết.</p>
+<ol><li>Sinh ngẫu nhiên danh sách (hỏi số lượng).</li><li>Hiển thị danh sách.</li><li>Tổng doanh thu.</li><li>Thoát.</li></ol>
+<p class="luu"><b>Lưu ý:</b> thông báo nếu chưa tạo danh sách mà chọn 2 hoặc 3. Số lượng nhập không phải số nguyên dương thì báo và hỏi lại. Lựa chọn ngoài 1 đến 4 thì báo không hợp lệ. Sinh lại thì thay danh sách cũ.</p></div>
+<details><summary>Gợi ý</summary><ol><li>Giống đề 3 nhưng đổi tên: <code>MON</code>, <code>so_phan</code> từ 1 đến 5, <code>DON_GIA = [15000, 20000, 25000, 30000]</code>.</li><li><code>thanh_tien(dh)</code> trả về số, <code>doanh_thu(ds)</code> cộng dồn các số đó.</li><li>Menu mục 3 in <code>Tổng doanh thu: ...</code>.</li></ol></details>
+<details><summary>Khung chương trình (chỉ có tên hàm, tự viết phần thân)</summary><pre>import random
+
+MON = ["Cơm gà", "Bún bò", "Bánh mì"]
+DON_GIA = [15000, 20000, 25000, 30000]
+
+
+def tao_dh(ma_don, mon, so_phan, don_gia):
+<i>    # Câu 1.1: trả về list theo đúng thứ tự của đề</i>
+    pass
+
+
+def hien_thi(dh):
+<i>    # Câu 1.2: in đủ thông tin trên một dòng, kèm đơn vị</i>
+    pass
+
+
+def thanh_tien(dh):
+<i>    # Câu 1.3: trả về thành tiền của đơn đó: so_phan * don_gia</i>
+    pass
+
+
+def tao_ds(n):
+<i>    # Câu 2.1: mã từ DH1, random.choice, random.randint</i>
+    pass
+
+
+def xuat_ds(ds):
+<i>    # Câu 2.2: gọi hien_thi cho từng phần tử</i>
+    pass
+
+
+def doanh_thu(ds):
+<i>    # Câu 2.3: cộng dồn bằng cách gọi thanh_tien</i>
+    pass
+
+
+def nhap_so_luong():
+<i>    # Câu 3: hỏi lại đến khi là số nguyên dương (dùng isdigit)</i>
+    pass
+
+
+def menu():
+<i>    # Câu 3: lặp đến khi chọn 4, xử lý các lưu ý của đề</i>
+    pass
+
+
+menu()</pre></details>
+<h3>Tự kiểm tra trước khi nộp</h3>
+<p class="nho">Chạy menu và gõ lần lượt từ trên xuống. Lời in ra có thể khác, nhưng chương trình phải làm đúng như cột bên phải và <b>không bao giờ dừng vì lỗi</b>.</p>
+<table class=""><thead><tr><th>Gõ</th><th>Phải thấy</th></tr></thead><tbody><tr><td>2 (lúc chưa sinh)</td><td>Chưa có danh sách, chọn 1 trước</td></tr><tr><td>9</td><td>Lựa chọn không hợp lệ</td></tr><tr><td>1, rồi gõ abc, 0, -3, 5</td><td>báo nhập sai 3 lần, rồi: Đã tạo 5 đơn hàng</td></tr><tr><td>2</td><td>5 dòng, mã DH1 đến DH5, có đơn vị</td></tr><tr><td>3</td><td>Tổng doanh thu: một con số</td></tr><tr><td>1, rồi gõ 2, rồi chọn 2</td><td>chỉ còn 2 dòng DH1, DH2: danh sách cũ đã bị thay</td></tr><tr><td>4</td><td>Tạm biệt, chương trình dừng</td></tr></tbody></table>
+</article><article class="q" id="de-5">
+<div class="qh"><span class="qn">Đề 06</span><h2>Bảo trì máy tính phòng thực hành</h2></div>
+<p class="de">Phòng thực hành cần biết máy nào phải bảo trì. Dữ liệu được sinh ngẫu nhiên để mô phỏng. Đề này điều kiện khó nhất.</p>
+<p class="de">Mỗi máy lưu bằng <b>một list 5 phần tử</b>, đúng thứ tự sau. Cả danh sách là list của các list đó.</p>
+<table class="vt"><thead><tr><th>Vị trí</th><th>Tên</th><th>Ý nghĩa</th><th>Giá trị</th></tr></thead><tbody><tr><td>0</td><td><code>ma_may</code></td><td>Mã máy</td><td>PM1, PM2, …</td></tr><tr><td>1</td><td><code>phong</code></td><td>Phòng</td><td>chọn từ Phòng A, Phòng B, Phòng C</td></tr><tr><td>2</td><td><code>gio_dung</code></td><td>Số giờ sử dụng trong ngày</td><td>số nguyên từ 0 đến 12 giờ</td></tr><tr><td>3</td><td><code>so_loi</code></td><td>Số lỗi ghi nhận</td><td>số nguyên từ 0 đến 10 lỗi</td></tr><tr><td>4</td><td><code>nhiet_do</code></td><td>Nhiệt độ CPU cao nhất</td><td>số nguyên từ 30 đến 90 độ C</td></tr></tbody></table>
+<p class="de quy">Máy <b>cần bảo trì</b> khi có từ 5 lỗi trở lên, <b>hoặc</b> vừa nóng từ 75 độ C trở lên <b>vừa</b> dùng từ 8 giờ trở lên.</p>
+<div class="cau"><p class="ct">Câu 1 (3 điểm). Hàm cho một máy</p><ol>
+<li>Viết hàm <code>tao_may(ma_may, phong, gio_dung, so_loi, nhiet_do)</code> trả về list theo đúng thứ tự ở bảng trên. <span class="d">(1 điểm)</span></li>
+<li>Viết hàm <code>hien_thi(may)</code> in đầy đủ thông tin một máy trên một dòng, kèm đơn vị giờ, lỗi, độ C. <span class="d">(1 điểm)</span></li>
+<li>Viết hàm <code>can_bao_tri(may)</code> trả về <code>True</code> nếu <code>so_loi &gt;= 5</code> hoặc (<code>nhiet_do &gt;= 75</code> và <code>gio_dung &gt;= 8</code>), ngược lại trả về <code>False</code>. <span class="d">(1 điểm)</span></li></ol></div>
+<div class="cau"><p class="ct">Câu 2 (4 điểm). Sinh và xử lý danh sách</p><ol>
+<li>Viết hàm <code>tao_ds(n)</code> sinh danh sách n máy. Mã tạo lần lượt từ PM1. Chọn ngẫu nhiên <code>phong</code> từ danh sách đã cho. Dùng <code>random</code> sinh các giá trị số trong khoảng quy định, <b>bao gồm cả hai đầu mút</b>. <span class="d">(2 điểm)</span></li>
+<li>Viết hàm <code>xuat_ds(ds)</code> hiển thị danh sách bằng cách gọi <code>hien_thi</code> cho từng phần tử. <span class="d">(1 điểm)</span></li>
+<li>Viết hàm <code>dem_bao_tri(ds)</code> trả về số máy cần bảo trì bằng cách gọi <code>can_bao_tri</code> cho từng phần tử. <span class="d">(1 điểm)</span></li></ol></div>
+<div class="cau"><p class="ct">Câu 3 (3 điểm). Chương trình menu</p>
+<p>Tạo menu lặp đến khi chọn thoát. Mỗi thao tác gọi hàm đã viết.</p>
+<ol><li>Sinh ngẫu nhiên danh sách (hỏi số lượng).</li><li>Hiển thị danh sách.</li><li>Số máy cần bảo trì.</li><li>Thoát.</li></ol>
+<p class="luu"><b>Lưu ý:</b> thông báo nếu chưa tạo danh sách mà chọn 2 hoặc 3. Số lượng nhập không phải số nguyên dương thì báo và hỏi lại. Lựa chọn ngoài 1 đến 4 thì báo không hợp lệ. Sinh lại thì thay danh sách cũ.</p></div>
+<details><summary>Gợi ý</summary><ol><li>Điều kiện có ngoặc: <code>so_loi &gt;= 5 or (nhiet_do &gt;= 75 and gio_dung &gt;= 8)</code>. Bỏ ngoặc vẫn chạy cùng kết quả vì <code>and</code> làm trước <code>or</code>, nhưng có ngoặc thì dễ đọc hơn.</li><li>Thử tay: 6 lỗi thì luôn cần bảo trì; 0 lỗi, 80 độ, 9 giờ thì cần; 0 lỗi, 80 độ, 3 giờ thì không.</li><li>Hàm điều kiện cần cả ba số: lấy <code>gio_dung = may[2]</code>, <code>so_loi = may[3]</code>, <code>nhiet_do = may[4]</code>.</li></ol></details>
+<details><summary>Khung chương trình (chỉ có tên hàm, tự viết phần thân)</summary><pre>import random
+
+PHONG = ["Phòng A", "Phòng B", "Phòng C"]
+
+
+def tao_may(ma_may, phong, gio_dung, so_loi, nhiet_do):
+<i>    # Câu 1.1: trả về list theo đúng thứ tự của đề</i>
+    pass
+
+
+def hien_thi(may):
+<i>    # Câu 1.2: in đủ thông tin trên một dòng, kèm đơn vị</i>
+    pass
+
+
+def can_bao_tri(may):
+<i>    # Câu 1.3: trả về True nếu so_loi &gt;= 5 hoặc (nhiet_do &gt;= 75 và gio_dung &gt;= 8), ngược lại trả về False</i>
+    pass
+
+
+def tao_ds(n):
+<i>    # Câu 2.1: mã từ PM1, random.choice, random.randint</i>
+    pass
+
+
+def xuat_ds(ds):
+<i>    # Câu 2.2: gọi hien_thi cho từng phần tử</i>
+    pass
+
+
+def dem_bao_tri(ds):
+<i>    # Câu 2.3: đếm bằng cách gọi can_bao_tri</i>
+    pass
+
+
+def nhap_so_luong():
+<i>    # Câu 3: hỏi lại đến khi là số nguyên dương (dùng isdigit)</i>
+    pass
+
+
+def menu():
+<i>    # Câu 3: lặp đến khi chọn 4, xử lý các lưu ý của đề</i>
+    pass
+
+
+menu()</pre></details>
+<h3>Tự kiểm tra trước khi nộp</h3>
+<p class="nho">Chạy menu và gõ lần lượt từ trên xuống. Lời in ra có thể khác, nhưng chương trình phải làm đúng như cột bên phải và <b>không bao giờ dừng vì lỗi</b>.</p>
+<table class=""><thead><tr><th>Gõ</th><th>Phải thấy</th></tr></thead><tbody><tr><td>2 (lúc chưa sinh)</td><td>Chưa có danh sách, chọn 1 trước</td></tr><tr><td>9</td><td>Lựa chọn không hợp lệ</td></tr><tr><td>1, rồi gõ abc, 0, -3, 5</td><td>báo nhập sai 3 lần, rồi: Đã tạo 5 máy</td></tr><tr><td>2</td><td>5 dòng, mã PM1 đến PM5, có đơn vị</td></tr><tr><td>3</td><td>Số máy cần bảo trì: một con số</td></tr><tr><td>1, rồi gõ 2, rồi chọn 2</td><td>chỉ còn 2 dòng PM1, PM2: danh sách cũ đã bị thay</td></tr><tr><td>4</td><td>Tạm biệt, chương trình dừng</td></tr></tbody></table>
+</article>
+<article class="q" id="bay"><div class="qh"><span class="qn">Trước khi nộp</span><h2>Tám chỗ hay mất điểm</h2></div>
+<ol class="bay"><li><b>Nhầm ngược với range.</b> <code>random.randint(0, 60)</code> lấy <b>cả</b> 60, còn <code>range(0, 60)</code> thì dừng ở 59. Đề ghi “từ 0 đến 60” thì viết <code>randint(0, 60)</code>.</li><li><b>Mã bắt đầu từ 0.</b> Dùng <code>range(1, n + 1)</code> để mã chạy TV1 … TVn. Viết <code>range(n)</code> sẽ ra TV0.</li><li><b>Sai thứ tự trong list.</b> Hàm tạo trả về list theo đúng thứ tự của đề. Lệch một vị trí là mọi hàm phía sau đọc nhầm số.</li><li><b>In thay vì trả về.</b> Hàm điều kiện và hàm tiền phải <code>return</code>. Dùng <code>print</code> thì <code>if can_ho_tro(bg):</code> luôn nhận <code>None</code>, không bao giờ đếm được.</li><li><b>return nằm trong vòng lặp.</b> <code>return so</code> thụt vào trong <code>for</code> thì hàm dừng sau phần tử đầu tiên, kết quả chỉ là 0 hoặc 1.</li><li><b>So sánh chuỗi với số.</b> <code>input()</code> trả về chuỗi: viết <code>chon == "1"</code>, không phải <code>chon == 1</code> (so với số thì luôn sai).</li><li><b>Đặt ds = [] trong vòng lặp menu.</b> Mỗi vòng lặp sẽ xóa danh sách. Đặt <code>ds = []</code> <b>trước</b> <code>while True</code>.</li><li><b>int() khi chưa kiểm tra.</b> <code>int("abc")</code> báo lỗi ValueError và chương trình dừng. Kiểm tra <code>s.isdigit()</code> trước rồi mới <code>int(s)</code>.</li></ol></article>
+</div></main>
+</body></html>
