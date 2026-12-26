@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cài pip và thư viện Python trên Windows</title>
+  <style>
+    body { margin: 0; background: #0B3C49; color: #F7F9F8; font: 1rem/1.65 system-ui, sans-serif; }
+    main { max-width: 48rem; margin: auto; padding: 2rem 1rem; }
+    h1 { line-height: 1.2; }
+    a { color: #FFC83D; }
+    section { background: #124B58; padding: 1rem 1.25rem; border-radius: 14px; margin-block: 1rem; }
+    h2 { margin-top: 0; font-size: 1.25rem; }
+    pre { background: #092F39; padding: .9rem; border-radius: 8px; overflow-x: auto; }
+    code { color: #FFE49C; }
+    .copy-bar { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; }
+    .copy-bar button { background: #FFC83D; color: #0B3C49; border: 0; border-radius: 8px; padding: .4rem .75rem; font: inherit; font-weight: 700; cursor: pointer; }
+    .copy-bar + pre { margin-top: .4rem; }
+  </style>
+</head>
+<body>
+<main>
+  <a href="index.html">← Về trang giáo trình</a>
+  <h1>Cài pip và thư viện Python trên Windows</h1>
+  <p><code>pip</code> là công cụ cài thư viện Python. Hãy chạy các lệnh dưới đây trong <strong>PowerShell</strong>, không gõ ở dấu nhắc <code>&gt;&gt;&gt;</code> của Python.</p>
+
+  <section>
+    <h2>0. Cài Python trên Windows</h2>
+    <p>Nếu máy đã có Python 3, bạn có thể chuyển sang bước 1.</p>
+    <ol>
+      <li>Mở <a href="https://www.python.org/downloads/windows/">trang tải Python cho Windows</a> và chọn bản Python 3 ổn định. Nếu dùng máy Windows 64-bit thông thường (Intel hoặc AMD), chọn <strong>Windows installer (64-bit)</strong> nếu có.</li>
+      <li>Mở tệp cài đặt vừa tải. Nếu màn hình có ô <strong>Add python.exe to PATH</strong>, hãy tích vào đó rồi chọn <strong>Install Now</strong>. Nếu bạn tải <strong>Python Install Manager</strong>, cài trình quản lý trước, rồi mở PowerShell mới và chạy lệnh dưới đây để cài Python 3:</li>
+    </ol>
+    <pre><code>py install 3</code></pre>
+    <p>Sau khi cài xong, đóng và mở lại PowerShell rồi làm bước 1 để kiểm tra.</p>
+  </section>
+
+  <section>
+    <h2>1. Kiểm tra Python và pip</h2>
+    <pre><code>py --version
+py -m pip --version</code></pre>
+    <p>Nếu Windows không nhận <code>py</code>, thử dùng <code>python</code> thay cho <code>py</code> trong các lệnh. Nếu cả hai đều không chạy, hãy kiểm tra lại bước 0 và nhớ mở một cửa sổ PowerShell mới sau khi cài.</p>
+  </section>
+
+  <section>
+    <h2>2. Cài pip nếu chưa có</h2>
+    <p>Nếu bước 1 đã hiện phiên bản pip, bỏ qua bước này. Nếu Python chạy nhưng báo <code>No module named pip</code>, dùng:</p>
+    <pre><code>py -m ensurepip --upgrade
+py -m pip --version</code></pre>
+  </section>
+
+  <section>
+    <h2>3. Cài thư viện</h2>
+    <p>Ví dụ, để cài thư viện <code>requests</code>, chạy lệnh sau trong PowerShell:</p>
+    <pre><code>py -m pip install requests</code></pre>
+    <p>Khi thấy <code>Successfully installed</code> hoặc <code>Requirement already satisfied</code>, thư viện đã có. Muốn cài thư viện khác, chỉ cần thay <code>requests</code> bằng tên thư viện đó.</p>
+  </section>
+</main>
+<script>
+  function copyOnHttp(text) {
+    const field = document.createElement('textarea');
+    const previousFocus = document.activeElement;
+    field.value = text;
+    field.readOnly = true;
+    field.style.cssText = 'position:fixed;left:0;top:0;opacity:0';
+    document.body.append(field);
+    try {
+      field.select();
+      if (!document.execCommand('copy')) throw new Error('Copy failed');
+    } finally {
+      field.remove();
+      previousFocus?.focus();
+    }
+  }
+
+  document.querySelectorAll('pre > code').forEach(code => {
+    const bar = document.createElement('div');
+    bar.className = 'copy-bar';
+    const status = document.createElement('span');
+    status.setAttribute('role', 'status');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Sao chép';
+    let reset;
+    button.addEventListener('click', async () => {
+      clearTimeout(reset);
+      status.textContent = '';
+      try {
+        if (navigator.clipboard?.writeText) {
+          try { await navigator.clipboard.writeText(code.textContent); }
+          catch { copyOnHttp(code.textContent); }
+        } else {
+          copyOnHttp(code.textContent);
+        }
+        status.textContent = 'Đã sao chép!';
+      } catch {
+        status.textContent = 'Không sao chép được. Hãy bôi đen lệnh và nhấn Ctrl+C.';
+      }
+      reset = setTimeout(() => { status.textContent = ''; }, 4000);
+    });
+    bar.append(status, button);
+    code.parentElement.before(bar);
+  });
+</script>
+</body>
+</html>
